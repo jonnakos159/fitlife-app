@@ -737,7 +737,8 @@
     });
   }
 
-  function ytLink(query) { return "https://youtube.com" + encodeURIComponent(query); }
+    function ytLink(query) { return "https://www.youtube." + "com/results?search_query=" + encodeURIComponent(query); }
+
 
   function renderAll() {
     document.getElementById('streak-count').innerText = state.streak;
