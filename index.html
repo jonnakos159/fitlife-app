@@ -142,26 +142,55 @@
       <button class="btn btn-sm" onclick="addCustomMeal()">+ Καταχώρηση στο Ημερολόγιο</button>
     </div>
   </div>
-  <div id="tab-workout" class="tab">
-    <div class="card">
-      <h2>🎯 Γεννήτρια Προπόνησης</h2>
-      <div class="row">
-        <div class="col"><label>Πλάνο</label><select id="w-split" onchange="toggleMuscleSelect()"><option value="single">1 Ημέρα</option><option value="3day">3 Ημερών</option><option value="4day">4 Ημερών</option><option value="5day">5 Ημερών</option></select></div>
-        <div class="col"><label>Στόχος</label><select id="w-goal"><option value="fatloss">🔥 Λίπος</option><option value="muscle">💪 Όγκος</option><option value="strength">🏋️ Δύναμη</option><option value="tone">⚡ Γράμμωση</option></select></div>
+    <div id="tab-workout" class="tab">
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button class="btn btn-sm" id="sub-btn-gen" style="flex:1; padding:10px;" onclick="switchWorkoutSub('gen')">🎯 Προτεινόμενα</button>
+      <button class="btn btn-sm btn-outline" id="sub-btn-lib" style="flex:1; padding:10px;" onclick="switchWorkoutSub('lib')">📚 Όλες οι Ασκήσεις</button>
+    </div>
+
+    <div id="w-sub-gen">
+      <div class="card">
+        <h2>🎯 Έξυπνη Γεννήτρια (Νέος Συνδυασμός)</h2>
+        <div class="row">
+          <div class="col"><label>Πλάνο</label><select id="w-split" onchange="toggleMuscleSelect()"><option value="single">1 Ημέρα</option><option value="3day">3 Ημερών</option><option value="4day">4 Ημερών</option><option value="5day">5 Ημερών</option></select></div>
+          <div class="col"><label>Στόχος</label><select id="w-goal"><option value="fatloss">🔥 Λίπος</option><option value="muscle">💪 Όγκος</option><option value="strength">🏋️ Δύναμη</option><option value="tone">⚡ Γράμμωση</option></select></div>
+        </div>
+        <div class="row">
+          <div class="col"><label>Μυϊκή Ομάδα</label><select id="w-muscle"><option value="full">Full Body</option><option value="chest">Στήθος & Τρικέφαλοι</option><option value="back">Πλάτη & Δικέφαλοι</option><option value="legs">Πόδια & Γλουτοί</option><option value="shoulders">Ώμοι</option><option value="abs">Κοιλιακοί & Κορμός</option></select></div>
+          <div class="col"><label>Επίπεδο</label><select id="w-level"><option value="beginner">Αρχάριος</option><option value="intermediate">Μέτριος</option><option value="advanced">Προχωρημένος</option></select></div>
+        </div>
+        <div class="row">
+          <div class="col"><label>Χώρος</label><select id="w-equip"><option value="bodyweight">Σπίτι</option><option value="gym">Γυμναστήριο</option></select></div>
+          <div class="col"><label>Χρόνος</label><select id="w-time"><option value="15">15' (5 ασκήσεις)</option><option value="30" selected>30' (6 ασκήσεις)</option><option value="45">45' (8 ασκήσεις)</option></select></div>
+        </div>
+        <button class="btn btn-purple" onclick="buildWorkoutPlan()">🎲 Νέο Τυχαίο Πρόγραμμα</button>
       </div>
-      <div class="row">
-        <div class="col"><label>Μυϊκή Ομάδα</label><select id="w-muscle"><option value="full">Full Body</option><option value="chest">Στήθος & Τρικέφαλοι</option><option value="back">Πλάτη & Δικέφαλοι</option><option value="legs">Πόδια & Γλουτοί</option><option value="shoulders">Ώμοι</option><option value="abs">Κοιλιακοί & Κορμός</option></select></div>
-        <div class="col"><label>Επίπεδο</label><select id="w-level"><option value="beginner">Αρχάριος</option><option value="intermediate">Μέτριος</option><option value="advanced">Προχωρημένος</option></select></div>
+    </div>
+
+    <div id="w-sub-lib" style="display:none;">
+      <div class="card">
+        <h2>📚 Εγκυκλοπαίδεια Ασκήσεων</h2>
+        <p style="font-size:12px; color:var(--sub); margin-top:0;">Βρες οποιαδήποτε άσκηση, δες ποιους μυς γυμνάζει και πρόσθεσέ τη στο πρόγραμμά σου.</p>
+        <input type="text" id="ex-search" placeholder="🔍 Αναζήτηση άσκησης ή μυ (π.χ. στήθος, squat, δικέφαλοι)..." oninput="renderAllExercises()">
+        <div class="chips" id="ex-cats">
+          <button class="chip active" onclick="setExCat('all', this)">Όλες</button>
+          <button class="chip" onclick="setExCat('chest', this)">Στήθος</button>
+          <button class="chip" onclick="setExCat('back', this)">Πλάτη</button>
+          <button class="chip" onclick="setExCat('legs', this)">Πόδια/Γλουτοί</button>
+          <button class="chip" onclick="setExCat('shoulders', this)">Ώμοι</button>
+          <button class="chip" onclick="setExCat('arms', this)">Χέρια (Δικ/Τρικ)</button>
+          <button class="chip" onclick="setExCat('abs', this)">Κοιλιακοί</button>
+          <button class="chip" onclick="setExCat('cardio', this)">Cardio/Full</button>
+        </div>
+        <div id="all-exercises-list" style="max-height: 380px; overflow-y: auto;"></div>
       </div>
-      <div class="row">
-        <div class="col"><label>Χώρος</label><select id="w-equip"><option value="bodyweight">Σπίτι</option><option value="gym">Γυμναστήριο</option></select></div>
-        <div class="col"><label>Χρόνος</label><select id="w-time"><option value="15">15' (5 ασκήσεις)</option><option value="30" selected>30' (6 ασκήσεις)</option><option value="45">45' (8 ασκήσεις)</option></select></div>
-      </div>
-      <button class="btn btn-purple" onclick="buildWorkoutPlan()">✨ Δημιουργία Προγράμματος</button>
     </div>
 
     <div class="card" id="workout-plan-card">
-      <h2>🏋️ Το Πρόγραμμά Σου</h2>
+      <h2>
+        <span>🏋️ Το Πρόγραμμά Σου</span>
+        <button class="btn btn-sm btn-outline" style="color:var(--red); border-color:var(--red);" onclick="clearCustomWorkout()">Καθαρισμός</button>
+      </h2>
       <div id="split-days-bar" class="chips"></div>
       <div id="workout-container"></div>
     </div>
@@ -177,6 +206,7 @@
       </div>
     </div>
   </div>
+
 
   <div id="tab-shop" class="tab">
     <div class="card">
@@ -342,6 +372,82 @@
     "Μια προπόνηση 15 λεπτών είναι πάντα καλύτερη από καμία προπόνηση!",
     "Πιες ένα ποτήρι νερό τώρα — πολλές φορές η πείνα είναι απλώς δίψα."
   ];
+    const allExercisesDB = [
+    // ΣΤΗΘΟΣ
+    { name: "Πιέσεις πάγκου με μπάρα (Bench Press)", cat: "chest", muscles: "Κύριος: Μέσο στήθος | Δευτ.: Πρόσθιοι ώμοι, Τρικέφαλοι", q: "barbell bench press proper form" },
+    { name: "Επικλινείς πιέσεις με αλτήρες (Incline DB Press)", cat: "chest", muscles: "Κύριος: Άνω στήθος | Δευτ.: Πρόσθιοι ώμοι, Τρικέφαλοι", q: "incline dumbbell press proper form" },
+    { name: "Κατακλινείς πιέσεις πάγκου (Decline Press)", cat: "chest", muscles: "Κύριος: Κάτω στήθος | Δευτ.: Τρικέφαλοι", q: "decline bench press proper form" },
+    { name: "Ανοίγματα στήθους με αλτήρες (Dumbbell Flyes)", cat: "chest", muscles: "Κύριος: Μείζων θωρακικός (Διάταση)", q: "dumbbell chest fly proper form" },
+    { name: "Pec Deck (Πεταλούδα στο μηχάνημα)", cat: "chest", muscles: "Κύριος: Εσωτερικό & Μέσο στήθος", q: "pec deck fly proper form" },
+    { name: "Cable Crossover (Διασταυρώσεις τροχαλίας)", cat: "chest", muscles: "Κύριος: Κάτω & Εσωτερικό στήθος", q: "cable crossover proper form" },
+    { name: "Κλασικές Κάμψεις (Push-ups)", cat: "chest", muscles: "Κύριος: Στήθος | Δευτ.: Τρικέφαλοι, Ώμοι, Κορμός", q: "push ups proper form" },
+    { name: "Βυθίσεις στήθους σε δίζυγο (Chest Dips)", cat: "chest", muscles: "Κύριος: Κάτω στήθος & Τρικέφαλοι", q: "chest dips proper form" },
+
+    // ΠΛΑΤΗ
+    { name: "Άρσεις Θανάτου (Conventional Deadlift)", cat: "back", muscles: "Κύριος: Ορθοστατικοί ράχης, Γλουτοί, Μηριαίοι | Δευτ.: Τραπεζοειδείς", q: "barbell deadlift proper form" },
+    { name: "Έλξεις στο μονόζυγο (Pull-ups)", cat: "back", muscles: "Κύριος: Πλατύς ραχιαίος | Δευτ.: Δικέφαλοι, Ρομβοειδείς", q: "pull ups proper form" },
+    { name: "Εμπροσθολαίμιες έλξεις τροχαλίας (Lat Pulldown)", cat: "back", muscles: "Κύριος: Πλατύς ραχιαίος (Εύρος πλάτης)", q: "lat pulldown proper form" },
+    { name: "Κωπηλατική με μπάρα (Barbell Bent-Over Row)", cat: "back", muscles: "Κύριος: Μέση πλάτη, Ρομβοειδείς, Πλατύς ραχιαίος", q: "barbell bent over row proper form" },
+    { name: "Κωπηλατική με αλτήρα (One-Arm Dumbbell Row)", cat: "back", muscles: "Κύριος: Πλατύς ραχιαίος | Δευτ.: Πίσω ώμοι", q: "one arm dumbbell row proper form" },
+    { name: "Καθιστή κωπηλατική τροχαλίας (Seated Cable Row)", cat: "back", muscles: "Κύριος: Ρομβοειδείς & Μέσος τραπεζοειδής", q: "seated cable row proper form" },
+    { name: "T-Bar Row", cat: "back", muscles: "Κύριος: Πάχος πλάτης & Πλατύς ραχιαίος", q: "t bar row proper form" },
+    { name: "Pullover στην τροχαλία (Straight-Arm Pulldown)", cat: "back", muscles: "Κύριος: Πλατύς ραχιαίος (Απομόνωση)", q: "straight arm lat pulldown proper form" },
+    { name: "Υπερεκτάσεις ραχιαίων (Back Extensions)", cat: "back", muscles: "Κύριος: Κάτω πλάτη (Οσφυϊκή μοίρα) & Γλουτοί", q: "back extension exercise proper form" },
+
+    // ΠΟΔΙΑ & ΓΛΟΥΤΟΙ
+    { name: "Καθίσματα με μπάρα (Barbell Back Squat)", cat: "legs", muscles: "Κύριος: Τετρακέφαλοι & Γλουτοί | Δευτ.: Κορμός, Προσαγωγοί", q: "barbell back squat proper form" },
+    { name: "Μπροστινά καθίσματα (Front Squat)", cat: "legs", muscles: "Κύριος: Τετρακέφαλοι | Δευτ.: Άνω πλάτη, Κορμός", q: "front squat proper form" },
+    { name: "Πρέσα ποδιών (Leg Press)", cat: "legs", muscles: "Κύριος: Τετρακέφαλοι & Γλουτοί", q: "leg press proper form" },
+    { name: "Ρουμάνικες άρσεις θανάτου (RDL)", cat: "legs", muscles: "Κύριος: Οπίσθιοι μηριαίοι & Γλουτοί", q: "romanian deadlift proper form" },
+    { name: "Hip Thrust με μπάρα", cat: "legs", muscles: "Κύριος: Μείζων γλουτιαίος (Μέγιστη ενεργοποίηση)", q: "barbell hip thrust proper form" },
+    { name: "Βουλγαρικά καθίσματα (Bulgarian Split Squat)", cat: "legs", muscles: "Κύριος: Τετρακέφαλοι & Γλουτοί (Μονόπλευρα)", q: "bulgarian split squat proper form" },
+    { name: "Προβολές περπατητές (Walking Lunges)", cat: "legs", muscles: "Κύριος: Τετρακέφαλοι, Γλουτοί & Ισορροπία", q: "walking lunges proper form" },
+    { name: "Εκτάσεις τετρακεφάλων (Leg Extension)", cat: "legs", muscles: "Κύριος: Τετρακέφαλοι (Απομόνωση)", q: "leg extension machine proper form" },
+    { name: "Κάμψεις μηριαίων (Leg Curl)", cat: "legs", muscles: "Κύριος: Οπίσθιοι μηριαίοι (Δικέφαλος μηριαίος)", q: "seated leg curl proper form" },
+    { name: "Απαγωγοί στο μηχάνημα (Hip Abduction)", cat: "legs", muscles: "Κύριος: Μέσος & Μικρός γλουτιαίος", q: "hip abduction machine proper form" },
+    { name: "Ακροστασίες για γάμπες (Calf Raises)", cat: "legs", muscles: "Κύριος: Γαστροκνήμιος & Υποκνημίδιος", q: "standing calf raises proper form" },
+    // ΩΜΟΙ
+    { name: "Πιέσεις ώμων με μπάρα (Overhead Military Press)", cat: "shoulders", muscles: "Κύριος: Πρόσθιοι & Πλάγιοι δελτοειδείς | Δευτ.: Τρικέφαλοι, Κορμός", q: "standing overhead barbell press proper form" },
+    { name: "Πιέσεις ώμων με αλτήρες (Dumbbell Shoulder Press)", cat: "shoulders", muscles: "Κύριος: Συνολικοί δελτοειδείς | Δευτ.: Τρικέφαλοι", q: "seated dumbbell shoulder press proper form" },
+    { name: "Arnold Press", cat: "shoulders", muscles: "Κύριος: Και οι 3 μοίρες των δελτοειδών", q: "arnold press proper form" },
+    { name: "Πλάγιες εκτάσεις με αλτήρες (Lateral Raises)", cat: "shoulders", muscles: "Κύριος: Πλάγιος δελτοειδής (Εύρος ώμων)", q: "dumbbell lateral raise proper form" },
+    { name: "Πλάγιες εκτάσεις στην τροχαλία (Cable Lateral Raise)", cat: "shoulders", muscles: "Κύριος: Πλάγιος δελτοειδής (Συνεχής τάση)", q: "cable lateral raise proper form" },
+    { name: "Face Pulls στην τροχαλία", cat: "shoulders", muscles: "Κύριος: Οπίσθιος δελτοειδής & Στροφείς ώμου", q: "face pulls proper form" },
+    { name: "Reverse Pec Deck (Πίσω ώμοι)", cat: "shoulders", muscles: "Κύριος: Οπίσθιος δελτοειδής & Ρομβοειδείς", q: "reverse pec deck proper form" },
+    { name: "Προτάσεις ώμων (Front Raises)", cat: "shoulders", muscles: "Κύριος: Πρόσθιος δελτοειδής", q: "dumbbell front raise proper form" },
+    { name: "Shrugs με αλτήρες/μπάρα", cat: "shoulders", muscles: "Κύριος: Άνω τραπεζοειδής", q: "dumbbell shrugs proper form" },
+
+    // ΧΕΡΙΑ (ΔΙΚΕΦΑΛΟΙ & ΤΡΙΚΕΦΑΛΟΙ)
+    { name: "Κάμψεις δικεφάλων με μπάρα (Barbell Curl)", cat: "arms", muscles: "Κύριος: Δικέφαλος βραχιόνιος", q: "barbell bicep curl proper form" },
+    { name: "Εναλλάξ κάμψεις δικεφάλων με αλτήρες", cat: "arms", muscles: "Κύριος: Δικέφαλος βραχιόνιος (Υπτιασμός)", q: "alternating dumbbell bicep curl proper form" },
+    { name: "Σφυριά (Hammer Curls)", cat: "arms", muscles: "Κύριος: Βραχιόνιος & Βραχιονοκερκιδικός (Πήχης)", q: "hammer curls proper form" },
+    { name: "Κάμψεις δικεφάλων στο μαξιλάρι (Preacher Curl)", cat: "arms", muscles: "Κύριος: Βραχεία κεφαλή δικεφάλου (Απομόνωση)", q: "preacher curl proper form" },
+    { name: "Κάμψεις συγκέντρωσης (Concentration Curl)", cat: "arms", muscles: "Κύριος: Κορυφή δικεφάλου", q: "concentration curl proper form" },
+    { name: "Πιέσεις τρικεφάλων τροχαλία με σχοινί", cat: "arms", muscles: "Κύριος: Έξω κεφαλή τρικεφάλου", q: "tricep rope pushdown proper form" },
+    { name: "Γαλλικές πιέσεις (Skullcrushers)", cat: "arms", muscles: "Κύριος: Μακρά κεφαλή τρικεφάλου", q: "skullcrushers proper form" },
+    { name: "Εκτάσεις τρικεφάλων πάνω από το κεφάλι", cat: "arms", muscles: "Κύριος: Μακρά κεφαλή τρικεφάλου (Πλήρης διάταση)", q: "overhead dumbbell tricep extension proper form" },
+    { name: "Βυθίσεις τρικεφάλων σε πάγκο (Bench Dips)", cat: "arms", muscles: "Κύριος: Τρικέφαλοι | Δευτ.: Πρόσθιοι ώμοι", q: "bench dips proper form" },
+
+    // ΚΟΙΛΙΑΚΟΙ & ΚΟΡΜΟΣ
+    { name: "Σανίδα (Plank)", cat: "abs", muscles: "Κύριος: Εγκάρσιος κοιλιακός (Βαθύς κορμός)", q: "how to plank proper form" },
+    { name: "Πλάγια σανίδα (Side Plank)", cat: "abs", muscles: "Κύριος: Έξω & Έσω πλάγιοι κοιλιακοί", q: "side plank proper form" },
+    { name: "Ροκανίσματα στην τροχαλία (Cable Crunches)", cat: "abs", muscles: "Κύριος: Ορθός κοιλιακός (Με αντίσταση)", q: "cable crunch proper form" },
+    { name: "Άρσεις ποδιών σε δίζυγο/μονόζυγο", cat: "abs", muscles: "Κύριος: Κάτω μοίρα ορθού κοιλιακού & Λαγονοψοΐτης", q: "hanging leg raises proper form" },
+    { name: "Ποδήλατο (Bicycle Crunches)", cat: "abs", muscles: "Κύριος: Πλάγιοι & Ορθός κοιλιακός", q: "bicycle crunches proper form" },
+    { name: "Russian Twists", cat: "abs", muscles: "Κύριος: Πλάγιοι κοιλιακοί (Περιστροφή)", q: "russian twists proper form" },
+    { name: "Ab Wheel Rollouts (Ρόδα κοιλιακών)", cat: "abs", muscles: "Κύριος: Όλος ο πρόσθιος κορμός (Αντι-έκταση)", q: "ab wheel rollout proper form" },
+    { name: "Dead Bug", cat: "abs", muscles: "Κύριος: Βαθύς κορμός & Σταθεροποίηση μέσης", q: "dead bug exercise proper form" },
+
+    // CARDIO & FULL BODY
+    { name: "Burpees", cat: "cardio", muscles: "Κύριος: Όλο το σώμα, Καρδιά & Αντοχή", q: "burpees proper form" },
+    { name: "Kettlebell Swings", cat: "cardio", muscles: "Κύριος: Γλουτοί, Οπίσθιοι μηριαίοι, Κορμός & Καρδιοαναπνευστικό", q: "kettlebell swing proper form" },
+    { name: "Mountain Climbers", cat: "cardio", muscles: "Κύριος: Κοιλιακοί, Ώμοι & Καρδιοαναπνευστικό", q: "mountain climbers proper form" },
+    { name: "Thrusters (Κάθισμα + Πίεση ώμων)", cat: "cardio", muscles: "Κύριος: Πόδια, Γλουτοί, Ώμοι & Κορμός", q: "dumbbell thrusters proper form" },
+    { name: "Farmer's Walk (Περπάτημα με βάρη)", cat: "cardio", muscles: "Κύριος: Πήχεις, Τραπεζοειδείς, Κορμός & Στάση σώματος", q: "farmers walk proper form" },
+    { name: "Box Jumps (Άλματα σε κουτί)", cat: "cardio", muscles: "Κύριος: Εκρηκτικότητα ποδιών & Γλουτοί", q: "box jumps proper form" },
+    { name: "Battle Ropes (Σχοινιά)", cat: "cardio", muscles: "Κύριος: Ώμοι, Χέρια, Κορμός & Υψηλή καύση θερμίδων", q: "battle ropes exercise proper form" }
+  ];
+
   const warmupDB = {
     upper: [
       { name: "Περιστροφές ώμων & χεριών", dur: "45 δευτ.", q: "arm circles shoulder warmup" },
@@ -628,10 +734,104 @@
     document.getElementById('sos-modal').classList.add('open');
   }
   function closeSosModal() { document.getElementById('sos-modal').classList.remove('open'); }
+    let currentExCat = 'all';
+
+  function switchWorkoutSub(sub) {
+    document.getElementById('w-sub-gen').style.display = sub === 'gen' ? 'block' : 'none';
+    document.getElementById('w-sub-lib').style.display = sub === 'lib' ? 'block' : 'none';
+    document.getElementById('sub-btn-gen').className = sub === 'gen' ? 'btn btn-sm' : 'btn btn-sm btn-outline';
+    document.getElementById('sub-btn-lib').className = sub === 'lib' ? 'btn btn-sm' : 'btn btn-sm btn-outline';
+    if (sub === 'lib') renderAllExercises();
+  }
+
+  function setExCat(cat, btn) {
+    currentExCat = cat;
+    document.querySelectorAll('#ex-cats .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderAllExercises();
+  }
+
+  function renderAllExercises() {
+    const list = document.getElementById('all-exercises-list');
+    if (!list) return;
+    list.innerHTML = '';
+    const q = (document.getElementById('ex-search').value || '').trim().toLowerCase();
+    const filtered = allExercisesDB.filter(e => {
+      const mCat = currentExCat === 'all' || e.cat === currentExCat;
+      const mSearch = !q || e.name.toLowerCase().includes(q) || e.muscles.toLowerCase().includes(q);
+      return mCat && mSearch;
+    });
+    if (!filtered.length) {
+      list.innerHTML = '<p style="font-size:13px; color:var(--sub);">Δεν βρέθηκε άσκηση.</p>';
+      return;
+    }
+    filtered.forEach(e => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <div style="flex:1">
+          <div class="food-title">${e.name}</div>
+          <small style="color:var(--primary); font-weight:600;">${e.muscles}</small>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-sm btn-green" title="Προσθήκη στο πρόγραμμα">➕</button>
+          <a href="${ytLink(e.q)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️</a>
+        </div>`;
+      div.querySelector('button').onclick = () => addExerciseToMyPlan(e);
+      list.appendChild(div);
+    });
+  }
+
+  function addExerciseToMyPlan(exObj) {
+    if (!state.workoutDays.length) {
+      state.workoutDays = [{
+        title: "Το Δικό Μου Πρόγραμμα",
+        warmup: warmupDB.full,
+        cooldown: cooldownDB.full,
+        exercises: []
+      }];
+      state.activeDayIdx = 0;
+    }
+    const day = state.workoutDays[state.activeDayIdx];
+    day.exercises.push({
+      name: exObj.name,
+      target: exObj.muscles,
+      sets: "3 x 12",
+      q: exObj.q,
+      alt: exObj.name,
+      altQ: exObj.q,
+      isAlt: false,
+      done: false
+    });
+    saveState();
+    showToast("✅ Προστέθηκε στο πρόγραμμά σου!");
+  }
+
+  function removeExerciseFromPlan(exIdx) {
+    state.workoutDays[state.activeDayIdx].exercises.splice(exIdx, 1);
+    saveState();
+  }
+
+  function clearCustomWorkout() {
+    state.workoutDays = [];
+    state.activeDayIdx = 0;
+    saveState();
+    showToast("🗑️ Το πρόγραμμα καθαρίστηκε!");
+  }
+
   function toggleMuscleSelect() {
     const isSingle = document.getElementById('w-split').value === 'single';
     document.getElementById('w-muscle').disabled = !isSingle;
     document.getElementById('w-muscle').style.opacity = isSingle ? '1' : '0.5';
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
   function buildWorkoutPlan() {
@@ -652,13 +852,13 @@
 
     const makeDay = (dayTitle, mGroup) => {
       const grp = exLibrary[mGroup];
-      const pool = grp[equip].slice(0, count);
+      const shuffledPool = shuffleArray(grp[equip]).slice(0, count);
       const wType = grp.type || 'full';
       return {
         title: dayTitle,
-        warmup: warmupDB[wType],
-        cooldown: cooldownDB[wType],
-        exercises: pool.map(e => ({
+        warmup: shuffleArray(warmupDB[wType]),
+        cooldown: shuffleArray(cooldownDB[wType]),
+        exercises: shuffledPool.map(e => ({
           name: e.name, target: e.target, sets: setsReps, q: e.q,
           alt: e.alt, altQ: e.altQ, isAlt: false, done: false
         }))
@@ -673,7 +873,7 @@
     state.activeDayIdx = 0;
     updateTimerText(state.restSeconds);
     saveState();
-    showToast("✅ Το πρόγραμμά σου δημιουργήθηκε!");
+    showToast("🎲 Νέο πρόγραμμα δημιουργήθηκε!");
     document.getElementById('workout-plan-card').scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -690,6 +890,7 @@
     saveState();
     showToast("🔄 Άλλαξε σε εναλλακτική άσκηση!");
   }
+
   let timerInterval;
   function startTimer(sec) {
     clearInterval(timerInterval); let rem = sec; updateTimerText(rem);
@@ -804,11 +1005,12 @@
         wC.innerHTML += `<div class="item"><div style="flex:1"><strong>${w.name}</strong><br><small style="color:var(--sub)">${w.dur}</small></div><a href="${ytLink(w.q)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️ Βίντεο</a></div>`;
       });
       wC.innerHTML += `<div class="phase-badge">2. ΚΥΡΙΟ ΠΡΟΓΡΑΜΜΑ (${act.title})</div>`;
-      act.exercises.forEach((ex, i) => {
+            act.exercises.forEach((ex, i) => {
         const curName = ex.isAlt ? ex.alt : ex.name;
         const curQ = ex.isAlt ? ex.altQ : ex.q;
-        wC.innerHTML += `<div class="item"><div onclick="toggleExercise(${i})" class="${ex.done ? 'done' : ''}" style="flex:1; cursor:pointer;">${ex.done ? '✅' : '⬜'} <strong>${curName}</strong> ${ex.isAlt ? '<small style="color:var(--orange)">(Εναλλ.)</small>' : ''}<br><small style="color:var(--primary)">${ex.sets}</small> · <small style="color:var(--sub)">${ex.target}</small></div><div style="display:flex; gap:5px;"><button class="btn btn-sm btn-alt" onclick="swapAltExercise(${i})">🔄</button><a href="${ytLink(curQ)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️</a></div></div>`;
+        wC.innerHTML += `<div class="item"><div onclick="toggleExercise(${i})" class="${ex.done ? 'done' : ''}" style="flex:1; cursor:pointer;">${ex.done ? '✅' : '⬜'} <strong>${curName}</strong> ${ex.isAlt ? '<small style="color:var(--orange)">(Εναλλ.)</small>' : ''}<br><small style="color:var(--primary)">${ex.sets}</small> · <small style="color:var(--sub)">${ex.target}</small></div><div style="display:flex; gap:4px;"><button class="btn btn-sm btn-alt" onclick="swapAltExercise(${i})">🔄</button><a href="${ytLink(curQ)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️</a><button class="btn btn-sm" style="background:var(--red)" onclick="removeExerciseFromPlan(${i})">✕</button></div></div>`;
       });
+
       wC.innerHTML += `<div class="phase-badge phase-cool">3. ΑΠΟΘΕΡΑΠΕΙΑ & ΔΙΑΤΑΣΕΙΣ</div>`;
       act.cooldown.forEach(cd => {
         wC.innerHTML += `<div class="item"><div style="flex:1"><strong>${cd.name}</strong><br><small style="color:var(--sub)">${cd.dur}</small></div><a href="${ytLink(cd.q)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️ Βίντεο</a></div>`;
