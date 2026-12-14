@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitlife-pro-v4';
+const CACHE_NAME = 'fitlife-pro-v5';
 
 self.addEventListener('install', e => {
   self.skipWaiting();
