@@ -113,6 +113,8 @@
           <button class="btn btn-sm" style="background:#32ADE6; flex:1;" onclick="changeWater(750)">+750ml</button>
         </div>
       </div>
+            <button class="btn btn-green" style="margin-top:12px;" onclick="openSmartSuggestModal()">✨ Τι να φάω με όσα μου μένουν;</button>
+
     </div>
     <div class="card">
       <h2><span>🍽️ Πλήρης Οδηγός Τροφών</span> <button class="btn btn-sm btn-orange" onclick="openSosModal()">🆘 Λιγούρα</button></h2>
@@ -291,6 +293,15 @@
     <div id="reader" style="width:100%; border-radius:14px; overflow:hidden; background:#000;"></div>
     <p id="scan-status" style="font-size:13px; font-weight:600; color:var(--primary); text-align:center; margin:10px 0;"></p>
     <button class="btn btn-outline" onclick="closeScannerModal()">Κλείσιμο</button>
+  </div>
+</div>
+<div class="modal-overlay" id="smart-modal" onclick="if(event.target===this) closeSmartModal()">
+  <div class="modal-sheet">
+    <h2 style="margin-top:0;">✨ Έξυπνες Προτάσεις Γεύματος</h2>
+    <div class="benefit-box" id="smart-rem-box" style="background:#E5F1FF; border-color:var(--primary);"></div>
+    <p style="font-size:12px; color:var(--sub); margin:6px 0 10px;">Τροφές & γεύματα που ταιριάζουν ακριβώς σε όσα σου μένουν:</p>
+    <div id="smart-list"></div>
+    <button class="btn btn-outline" onclick="closeSmartModal()">Κλείσιμο</button>
   </div>
 </div>
 
@@ -1113,6 +1124,80 @@
     } catch (e) {
       showToast("⚠️ Σφάλμα σύνδεσης κατά την αναζήτηση.");
     }
+  }
+  function openSmartSuggestModal() {
+    let c = 0, p = 0, cb = 0, f = 0;
+    state.todayMeals.forEach(m => { c += m.cal; p += m.pro; cb += m.carb; f += m.fat; });
+
+    const remCal = Math.max(0, state.targets.cal - c);
+    const remPro = Math.max(0, state.targets.pro - p);
+    const remCarb = Math.max(0, state.targets.carb - cb);
+    const remFat = Math.max(0, state.targets.fat - f);
+
+    const box = document.getElementById('smart-rem-box');
+    const list = document.getElementById('smart-list');
+    list.innerHTML = '';
+
+    if (remCal <= 40) {
+      box.innerHTML = `<strong>🎉 Έχεις καλύψει σχεδόν 100% τον σημερινό σου στόχο!</strong><br>Σου μένουν μόλις ${remCal} kcal. Αν πεινάσεις, προτίμησε νερό, τσάι ή λίγο αγγούρι/μαρούλι.`;
+      document.getElementById('smart-modal').classList.add('open');
+      return;
+    }
+
+    box.innerHTML = `<strong>📊 Υπόλοιπο Ημέρας:</strong><br>🔥 <strong>${remCal} kcal</strong> · 🥩 <strong>${remPro}g Πρωτ.</strong> · 🍝 <strong>${remCarb}g Υδατ.</strong> · 🥑 <strong>${remFat}g Λιπ.</strong>`;
+
+    const dietPool = foodsDB.filter(item => item.tags.includes(state.profile.diet));
+
+    const scored = dietPool.map(item => {
+      let scale = 1;
+      if (item.name.includes('(100g)') && remCal > item.cal * 1.4) {
+        scale = Math.min(2.5, Math.round((remCal * 0.75) / item.cal * 2) / 2);
+      }
+      const sCal = Math.round(item.cal * scale);
+      const sPro = Math.round(item.pro * scale);
+      const sCarb = Math.round(item.carb * scale);
+      const sFat = Math.round(item.fat * scale);
+
+      if (sCal > remCal + 60) return null;
+
+      let score = 0;
+      if (remPro >= 25 && sPro >= 18) score += (sPro * 3);
+      if (remCarb >= 30 && sCarb >= 18) score += (sCarb * 1.5);
+      if (remFat >= 15 && sFat >= 8) score += (sFat * 2);
+      if (remPro < 15 && sPro > 25) score -= 20;
+      if (remFat < 8 && sFat > 12) score -= 25;
+      score -= Math.abs(remCal - sCal) * 0.1;
+
+      const labelName = scale !== 1 ? item.name.replace('(100g)', `(${Math.round(100 * scale)}g)`) : item.name;
+      return {
+        foodObj: { name: labelName, cal: sCal, pro: sPro, carb: sCarb, fat: sFat, ing: item.ing },
+        score
+      };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 5);
+
+    scored.forEach(entry => {
+      const fItem = entry.foodObj;
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <div style="flex:1">
+          <div class="food-title">${fItem.name}</div>
+          <div class="food-macros">${fItem.cal} kcal · ${fItem.pro}g Π · ${fItem.carb}g Υ · ${fItem.fat}g Λ</div>
+        </div>
+        <button class="btn btn-sm btn-green">+ Φάε</button>`;
+      div.querySelector('button').onclick = () => {
+        addFoodToToday(fItem);
+        closeSmartModal();
+        showToast("✅ Προστέθηκε στο ημερολόγιο!");
+      };
+      list.appendChild(div);
+    });
+
+    document.getElementById('smart-modal').classList.add('open');
+  }
+
+  function closeSmartModal() {
+    document.getElementById('smart-modal').classList.remove('open');
   }
 
 </script>
