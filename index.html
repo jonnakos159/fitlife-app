@@ -22,29 +22,36 @@
   .quote-card { background: linear-gradient(135deg, #007AFF, #5856D6); color: white; border-radius: 18px; padding: 16px; margin-bottom: 16px; }
   .quote-card small { opacity: 0.85; font-weight: 600; text-transform: uppercase; font-size: 11px; }
   .quote-card p { margin: 6px 0 0; font-size: 15px; line-height: 1.4; font-weight: 500; }
-  .btn { background: var(--primary); color: white; border: none; padding: 12px 16px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; }
-  .btn-sm { padding: 7px 12px; font-size: 13px; width: auto; margin: 0; border-radius: 10px; }
+  .btn { background: var(--primary); color: white; border: none; padding: 12px 16px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; text-decoration: none; display: inline-block; text-align: center; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; margin: 0; border-radius: 10px; }
   .btn-purple { background: var(--purple); }
   .btn-orange { background: var(--orange); }
   .btn-green { background: var(--green); }
   .btn-video { background: #FF2D55; color: white; }
+  .btn-alt { background: #E5F1FF; color: var(--primary); }
   .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
   input, select { width: 100%; padding: 11px 12px; border: 1px solid #D1D1D6; border-radius: 12px; margin-bottom: 10px; font-size: 15px; background: #fff; color: var(--text); }
   label { font-size: 12px; color: var(--sub); font-weight: 600; display: block; margin-bottom: 4px; }
   .row { display: flex; gap: 8px; align-items: center; }
   .col { flex: 1; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+  .chip { background: var(--bg); color: var(--text); border: none; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .chip.active { background: var(--primary); color: white; }
   .macro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
   .macro-box { background: var(--bg); padding: 10px 12px; border-radius: 12px; }
   .macro-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
   .bar-bg { background: #E5E5EA; height: 7px; border-radius: 6px; overflow: hidden; }
   .bar-fill { height: 100%; background: var(--primary); border-radius: 6px; transition: width 0.3s; }
-  .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #F2F2F7; gap: 10px; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #F2F2F7; gap: 8px; }
   .item:last-child { border-bottom: none; }
   .food-title { font-weight: 600; font-size: 15px; color: var(--text); margin-bottom: 3px; }
   .food-macros { font-size: 12px; color: var(--primary); font-weight: 600; }
   .done { text-decoration: line-through; color: var(--sub); }
-  .phase-badge { background: #E5F1FF; color: var(--primary); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; display: inline-block; margin: 10px 0 4px; }
+  .phase-badge { background: #E5F1FF; color: var(--primary); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; display: inline-block; margin: 12px 0 4px; }
+  .phase-warm { background: #FFF3E0; color: var(--orange); }
+  .phase-cool { background: #E8F8EE; color: var(--green); }
   .timer-display { font-size: 38px; font-weight: 700; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .toast { position: fixed; top: 90px; left: 50%; transform: translateX(-50%); background: #1C1C1E; color: white; padding: 10px 18px; border-radius: 20px; font-size: 13px; font-weight: 600; z-index: 100; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
   .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: flex-end; justify-content: center; }
   .modal-overlay.open { display: flex; }
   .modal-sheet { background: var(--card); width: 100%; max-width: 600px; border-radius: 24px 24px 0 0; padding: 22px 20px 36px; max-height: 88vh; overflow-y: auto; }
@@ -59,6 +66,7 @@
 </style>
 </head>
 <body>
+<div id="toast" class="toast"></div>
 <header>
   <h1 id="page-title">Διατροφή</h1>
   <div class="header-actions">
@@ -86,42 +94,63 @@
       </div>
     </div>
     <div class="card">
-      <h2><span>🍽️ Οδηγός Τροφών</span> <button class="btn btn-sm btn-orange" onclick="openSosModal()">🆘 Λιγούρα</button></h2>
-      <p style="font-size:12px; color:var(--sub); margin-top:0;">Πάτα πάνω σε οποιοδήποτε φαγητό για οφέλη & προσθήκη.</p>
-      <div id="food-catalog"></div>
+      <h2><span>🍽️ Πλήρης Οδηγός Τροφών</span> <button class="btn btn-sm btn-orange" onclick="openSosModal()">🆘 Λιγούρα</button></h2>
+      <input type="text" id="food-search" placeholder="🔍 Αναζήτηση τροφής (π.χ. κοτόπουλο, αυγό, ρύζι)..." oninput="renderFoodCatalog()">
+      <div class="chips" id="food-cats">
+        <button class="chip active" onclick="setFoodCat('all', this)">Όλα</button>
+        <button class="chip" onclick="setFoodCat('meat', this)">🥩 Κρέας</button>
+        <button class="chip" onclick="setFoodCat('fish', this)">🐟 Ψάρια</button>
+        <button class="chip" onclick="setFoodCat('dairy', this)">🥚 Αυγά/Γαλακτ.</button>
+        <button class="chip" onclick="setFoodCat('carbs', this)">🍝 Υδατάνθρακες</button>
+        <button class="chip" onclick="setFoodCat('legumes', this)">🫘 Όσπρια</button>
+        <button class="chip" onclick="setFoodCat('fruits', this)">🍎 Φρούτα/Λαχαν.</button>
+        <button class="chip" onclick="setFoodCat('fats', this)">🥑 Λιπαρά/Καρποί</button>
+        <button class="chip" onclick="setFoodCat('meals', this)">🍲 Γεύματα</button>
+      </div>
+      <div id="food-catalog" style="max-height: 360px; overflow-y: auto;"></div>
     </div>
     <div class="card">
       <h2>📋 Σημερινό Ημερολόγιο <button class="btn btn-sm btn-outline" style="color:var(--red); border-color:var(--red);" onclick="clearTodayMeals()">Νέα Μέρα</button></h2>
       <div id="today-meals"></div>
       <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
-      <label>+ Προσθήκη δικού σου φαγητού</label>
-      <input type="text" id="custom-meal-name" placeholder="Όνομα φαγητού">
+      <label>+ Προσθήκη δικού σου φαγητού (Αυτόματος υπολογισμός!)</label>
+      <div class="row">
+        <input type="text" id="custom-meal-name" placeholder="Γράψε φαγητό (π.χ. Μακαρόνια)" oninput="autoCalcCustomMeal()" style="flex:2;">
+        <input type="number" id="custom-meal-grams" value="100" placeholder="Γρ." oninput="autoCalcCustomMeal()" style="flex:1;">
+      </div>
       <div class="row">
         <input type="number" id="custom-meal-cal" placeholder="kcal">
         <input type="number" id="custom-meal-pro" placeholder="Πρωτ.(g)">
         <input type="number" id="custom-meal-carb" placeholder="Υδατ.(g)">
         <input type="number" id="custom-meal-fat" placeholder="Λιπ.(g)">
       </div>
-      <button class="btn btn-sm" onclick="addCustomMeal()">+ Καταχώρηση</button>
+      <button class="btn btn-sm" onclick="addCustomMeal()">+ Καταχώρηση στο Ημερολόγιο</button>
     </div>
   </div>
   <div id="tab-workout" class="tab">
     <div class="card">
       <h2>🎯 Γεννήτρια Προπόνησης</h2>
       <div class="row">
-        <div class="col"><label>Πλάνο</label><select id="w-split"><option value="single">1 Ημέρα</option><option value="3day">3 Ημερών</option><option value="4day">4 Ημερών</option><option value="5day">5 Ημερών</option></select></div>
+        <div class="col"><label>Πλάνο</label><select id="w-split" onchange="toggleMuscleSelect()"><option value="single">1 Ημέρα</option><option value="3day">3 Ημερών</option><option value="4day">4 Ημερών</option><option value="5day">5 Ημερών</option></select></div>
         <div class="col"><label>Στόχος</label><select id="w-goal"><option value="fatloss">🔥 Λίπος</option><option value="muscle">💪 Όγκος</option><option value="strength">🏋️ Δύναμη</option><option value="tone">⚡ Γράμμωση</option></select></div>
       </div>
       <div class="row">
-        <div class="col"><label>Μυϊκή Ομάδα</label><select id="w-muscle"><option value="full">Full Body</option><option value="chest">Στήθος/Τρικ.</option><option value="back">Πλάτη/Δικ.</option><option value="legs">Πόδια</option><option value="shoulders">Ώμοι</option><option value="abs">Κοιλιακοί</option></select></div>
+        <div class="col"><label>Μυϊκή Ομάδα</label><select id="w-muscle"><option value="full">Full Body</option><option value="chest">Στήθος & Τρικέφαλοι</option><option value="back">Πλάτη & Δικέφαλοι</option><option value="legs">Πόδια & Γλουτοί</option><option value="shoulders">Ώμοι</option><option value="abs">Κοιλιακοί & Κορμός</option></select></div>
         <div class="col"><label>Επίπεδο</label><select id="w-level"><option value="beginner">Αρχάριος</option><option value="intermediate">Μέτριος</option><option value="advanced">Προχωρημένος</option></select></div>
       </div>
       <div class="row">
         <div class="col"><label>Χώρος</label><select id="w-equip"><option value="bodyweight">Σπίτι</option><option value="gym">Γυμναστήριο</option></select></div>
-        <div class="col"><label>Χρόνος</label><select id="w-time"><option value="15">15'</option><option value="30" selected>30'</option><option value="45">45'</option></select></div>
+        <div class="col"><label>Χρόνος</label><select id="w-time"><option value="15">15' (5 ασκήσεις)</option><option value="30" selected>30' (6 ασκήσεις)</option><option value="45">45' (8 ασκήσεις)</option></select></div>
       </div>
       <button class="btn btn-purple" onclick="buildWorkoutPlan()">✨ Δημιουργία Προγράμματος</button>
     </div>
+
+    <div class="card" id="workout-plan-card">
+      <h2>🏋️ Το Πρόγραμμά Σου</h2>
+      <div id="split-days-bar" class="chips"></div>
+      <div id="workout-container"></div>
+    </div>
+
     <div class="card">
       <h2>⏱️ Χρονόμετρο Ξεκούρασης</h2>
       <div class="timer-display" id="timer">01:00</div>
@@ -132,20 +161,18 @@
         <button class="btn" style="background:var(--red)" onclick="stopTimer()">Stop</button>
       </div>
     </div>
-    <div class="card">
-      <h2>🏋️ Το Πρόγραμμά Σου</h2>
-      <div id="split-days-bar" style="display:flex; gap:6px; overflow-x:auto; margin-bottom:10px;"></div>
-      <div id="workout-container"></div>
-    </div>
   </div>
+
   <div id="tab-shop" class="tab">
     <div class="card">
       <h2>🛒 Λίστα Σούπερ Μάρκετ</h2>
+      <p style="font-size:12px; color:var(--sub); margin-top:0;">Συμπληρώνεται αυτόματα από τα γεύματα που επιλέγεις.</p>
       <div class="row"><input type="text" id="shop-input" placeholder="Νέο προϊόν..."><button class="btn btn-sm" onclick="addShopItem()">+</button></div>
       <div id="shop-list"></div>
       <button class="btn btn-outline" style="margin-top:14px;" onclick="clearCheckedShop()">Καθαρισμός αγορασμένων</button>
     </div>
   </div>
+
   <div id="tab-progress" class="tab">
     <div class="card">
       <h2>🎁 Επιβράβευση (Cheat Meal)</h2>
@@ -159,11 +186,12 @@
     <div class="card">
       <h2>📈 Πορεία Βάρους (kg)</h2>
       <canvas id="weightChart"></canvas>
-      <div class="row" style="margin-top:12px;"><input type="number" step="0.1" id="weight-input" placeholder="Βάρος (kg)"><button class="btn btn-sm" onclick="addWeight()">Καταγραφή</button></div>
+      <div class="row" style="margin-top:12px;"><input type="number" step="0.1" id="weight-input" placeholder="Βάρος (π.χ. 74.5)"><button class="btn btn-sm" onclick="addWeight()">Καταγραφή</button></div>
       <div id="weight-history" style="margin-top:10px;"></div>
     </div>
   </div>
 </div>
+
 <nav>
   <button class="active" onclick="switchTab('food', 'Διατροφή', this)"><span class="icon">🥗</span>Διατροφή</button>
   <button onclick="switchTab('workout', 'Ασκήσεις', this)"><span class="icon">💪</span>Ασκήσεις</button>
@@ -190,6 +218,7 @@
     <button class="btn" onclick="saveProfile()">Αποθήκευση</button>
   </div>
 </div>
+
 <div class="modal-overlay" id="food-modal" onclick="if(event.target===this) closeFoodModal()">
   <div class="modal-sheet">
     <h2 id="fm-title" style="margin-top:0;"></h2>
@@ -200,6 +229,7 @@
     <button class="btn btn-outline" onclick="closeFoodModal()">Κλείσιμο</button>
   </div>
 </div>
+
 <div class="modal-overlay" id="sos-modal" onclick="if(event.target===this) closeSosModal()">
   <div class="modal-sheet">
     <h2 style="margin-top:0;">🆘 Λύσεις Λιγούρας (&lt;150 kcal)</h2>
@@ -209,14 +239,78 @@
 </div>
 <script>
   const foodsDB = [
-    { name: "Σαρδέλες ψητές (150g) με λεμόνι", cal: 310, pro: 36, carb: 0, fat: 18, tags: ["all", "dairyfree"], ing: "Σαρδέλες, Λεμόνι, Ελαιόλαδο", benefit: "Πλούσιες σε Ωμέγα-3 λιπαρά και πρωτεΐνη. Ενισχύουν την καρδιά, τον εγκέφαλο και μειώνουν τις φλεγμονές." },
-    { name: "Φιλέτο κοτόπουλο (180g) με ρύζι μπασμάτι", cal: 520, pro: 48, carb: 55, fat: 9, tags: ["all", "dairyfree"], ing: "Στήθος κοτόπουλο, Ρύζι μπασμάτι, Σαλάτα", benefit: "Άπαχη πρωτεΐνη για μυϊκή ανάπτυξη και καθαροί υδατάνθρακες για ενέργεια στην προπόνηση." },
-    { name: "Βρώμη με φυτικό γάλα, μπανάνα & κανέλα", cal: 370, pro: 13, carb: 62, fat: 7, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Βρώμη, Γάλα αμυγδάλου, Μπανάνα, Κανέλα", benefit: "Πλούσια σε φυτικές ίνες. Σταθεροποιεί το σάκχαρο και κρατά τον κορεσμό για ώρες." },
-    { name: "Γιαούρτι στραγγιστό 2% με καρύδια & μέλι", cal: 280, pro: 21, carb: 22, fat: 11, tags: ["all", "vegetarian"], ing: "Γιαούρτι 2%, Καρύδια, Μέλι", benefit: "Πρωτεΐνη αργής απορρόφησης, προβιοτικά για το έντερο και φυτικά Ωμέγα-3." },
-    { name: "Φακές σούπα με καρότο & ελαιόλαδο", cal: 390, pro: 22, carb: 54, fat: 9, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Φακές, Καρότο, Ντομάτα, Ελαιόλαδο", benefit: "Εξαιρετική πηγή σιδήρου, φυτικής πρωτεΐνης και ινών για ενέργεια και καλή πέψη." },
-    { name: "Ομελέτα με 3 αυγά, σπανάκι & ψωμί ολικής", cal: 410, pro: 26, carb: 30, fat: 20, tags: ["all", "vegetarian", "dairyfree"], ing: "Αυγά, Σπανάκι, Ψωμί ολικής", benefit: "Πλήρες προφίλ αμινοξέων, χολίνη για τον εγκέφαλο και μαγνήσιο από το σπανάκι." },
-    { name: "Σολομός ψητός (160g) με γλυκοπατάτα", cal: 540, pro: 38, carb: 42, fat: 23, tags: ["all", "dairyfree"], ing: "Σολομός, Γλυκοπατάτα, Μπρόκολο", benefit: "Ωμέγα-3, βιταμίνη D και αντιοξειδωτικά για γρήγορη αποκατάσταση των μυών." },
-    { name: "Ρεβίθια λεμονάτα στο φούρνο", cal: 420, pro: 19, carb: 58, fat: 12, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ρεβίθια, Λεμόνι, Ελαιόλαδο, Ρίγανη", benefit: "Σύνθετοι υδατάνθρακες και φυτική πρωτεΐνη που προσφέρουν σταθερή ενέργεια." }
+    // ΚΡΕΑΤΑ & ΠΟΥΛΕΡΙΚΑ (ανά 100g)
+    { name: "Στήθος κοτόπουλο ψητό (100g)", cat: "meat", cal: 165, pro: 31, carb: 0, fat: 3.6, tags: ["all", "dairyfree"], ing: "Στήθος κοτόπουλο", benefit: "Κορυφαία πηγή άπαχης πρωτεΐνης για μυϊκή ανάπτυξη και αποκατάσταση χωρίς περιττά λιπαρά." },
+    { name: "Μπούτι κοτόπουλο χωρίς πέτσα (100g)", cat: "meat", cal: 195, pro: 26, carb: 0, fat: 9.5, tags: ["all", "dairyfree"], ing: "Μπούτι κοτόπουλο", benefit: "Πλούσιο σε πρωτεΐνη, σίδηρο και ψευδάργυρο, πιο ζουμερό από το στήθος." },
+    { name: "Φιλέτο γαλοπούλας (100g)", cat: "meat", cal: 135, pro: 29, carb: 0, fat: 1.5, tags: ["all", "dairyfree"], ing: "Φιλέτο γαλοπούλας", benefit: "Εξαιρετικά χαμηλό σε λιπαρά, ιδανικό για γράμμωση και απώλεια λίπους." },
+    { name: "Μοσχάρι φιλέτο / άπαχο (100g)", cat: "meat", cal: 210, pro: 28, carb: 0, fat: 10, tags: ["all", "dairyfree"], ing: "Μοσχάρι άπαχο", benefit: "Πλούσιο σε αιμικό σίδηρο, βιταμίνη Β12 και φυσική κρεατίνη για δύναμη και αντοχή." },
+    { name: "Μοσχαρίσιος κιμάς άπαχος (100g)", cat: "meat", cal: 215, pro: 26, carb: 0, fat: 12, tags: ["all", "dairyfree"], ing: "Μοσχαρίσιος κιμάς", benefit: "Υψηλή βιολογική αξία πρωτεΐνης και βιταμίνες του συμπλέγματος Β." },
+    { name: "Χοιρινό ψαρονέφρι (100g)", cat: "meat", cal: 145, pro: 27, carb: 0, fat: 3.5, tags: ["all", "dairyfree"], ing: "Χοιρινό ψαρονέφρι", benefit: "Το πιο άπαχο κομμάτι του χοιρινού, πλούσιο σε πρωτεΐνη και θειαμίνη (Β1)." },
+    { name: "Χοιρινή μπριζόλα άπαχη (100g)", cat: "meat", cal: 210, pro: 26, carb: 0, fat: 11, tags: ["all", "dairyfree"], ing: "Χοιρινή μπριζόλα", benefit: "Καλή πηγή πρωτεΐνης, φωσφόρου και σεληνίου." },
+
+    // ΨΑΡΙΑ & ΘΑΛΑΣΣΙΝΑ (ανά 100g)
+    { name: "Σαρδέλες ψητές (100g)", cat: "fish", cal: 208, pro: 25, carb: 0, fat: 11.5, tags: ["all", "dairyfree"], ing: "Σαρδέλες, Λεμόνι", benefit: "Από τις πλουσιότερες πηγές Ωμέγα-3 λιπαρών οξέων. Ενισχύει καρδιά, εγκέφαλο και μειώνει τις φλεγμονές." },
+    { name: "Σολομός ψητός (100g)", cat: "fish", cal: 208, pro: 20, carb: 0, fat: 13, tags: ["all", "dairyfree"], ing: "Σολομός", benefit: "Κορυφαίος συνδυασμός Ωμέγα-3, πρωτεΐνης και βιταμίνης D για μυϊκή αποκατάσταση." },
+    { name: "Τόνος σε νερό στραγγισμένος (100g)", cat: "fish", cal: 116, pro: 26, carb: 0, fat: 1, tags: ["all", "dairyfree"], ing: "Τόνος σε νερό", benefit: "Σχεδόν καθαρή πρωτεΐνη με ελάχιστες θερμίδες, ιδανικός για γρήγορο γεύμα." },
+    { name: "Τσιπούρα / Λαβράκι ψητό (100g)", cat: "fish", cal: 145, pro: 23, carb: 0, fat: 5.5, tags: ["all", "dairyfree"], ing: "Τσιπούρα, Λεμόνι", benefit: "Εύπεπτη πρωτεΐνη υψηλής αξίας, φώσφορος και καλά λιπαρά." },
+    { name: "Μπακαλιάρος φιλέτο (100g)", cat: "fish", cal: 105, pro: 23, carb: 0, fat: 1, tags: ["all", "dairyfree"], ing: "Μπακαλιάρος", benefit: "Πολύ ελαφρύ λευκό ψάρι με υψηλή περιεκτικότητα σε πρωτεΐνη και ιώδιο." },
+    { name: "Γαύρος ψητός / φούρνου (100g)", cat: "fish", cal: 175, pro: 23, carb: 0, fat: 8.5, tags: ["all", "dairyfree"], ing: "Γαύρος, Ρίγανη, Λεμόνι", benefit: "Πλούσιος σε Ωμέγα-3, ασβέστιο και σελήνιο για γερά οστά και καρδιά." },
+    { name: "Γαρίδες βραστές / ψητές (100g)", cat: "fish", cal: 99, pro: 24, carb: 0, fat: 0.3, tags: ["all", "dairyfree"], ing: "Γαρίδες", benefit: "Ελάχιστες θερμίδες, καθαρή πρωτεΐνη και ασταξανθίνη (ισχυρό αντιοξειδωτικό)." },
+
+    // ΑΥΓΑ & ΓΑΛΑΚΤΟΚΟΜΙΚΑ
+    { name: "Αυγό ολόκληρο βραστό/ποσέ (1 μεγάλο)", cat: "dairy", cal: 72, pro: 6.3, carb: 0.4, fat: 5, tags: ["all", "vegetarian", "dairyfree"], ing: "Αυγά", benefit: "Το πληρέστερο τρόφιμο πρωτεΐνης στη φύση, πλούσιο σε χολίνη για μνήμη και συγκέντρωση." },
+    { name: "Ασπράδι αυγού (100g / ~3 ασπράδια)", cat: "dairy", cal: 52, pro: 11, carb: 0.7, fat: 0.2, tags: ["all", "vegetarian", "dairyfree"], ing: "Αυγά", benefit: "100% καθαρή πρωτεΐνη χωρίς καθόλου λιπαρά ή χοληστερόλη." },
+    { name: "Γιαούρτι στραγγιστό 2% (200g / 1 κεσεδάκι)", cat: "dairy", cal: 146, pro: 19, carb: 8, fat: 4, tags: ["all", "vegetarian"], ing: "Γιαούρτι 2%", benefit: "Πλούσιο σε καζεΐνη (πρωτεΐνη αργής απορρόφησης), ασβέστιο και προβιοτικά." },
+    { name: "Γιαούρτι στραγγιστό 0% (200g)", cat: "dairy", cal: 114, pro: 20, carb: 8, fat: 0, tags: ["all", "vegetarian"], ing: "Γιαούρτι 0%", benefit: "Μέγιστη πρωτεΐνη με μηδενικά λιπαρά για έλεγχο θερμίδων." },
+    { name: "Τυρί Cottage (100g)", cat: "dairy", cal: 98, pro: 11, carb: 3.4, fat: 4.3, tags: ["all", "vegetarian"], ing: "Cottage cheese", benefit: "Ελαφρύ τυρί ιδανικό για βραδινό γεύμα λόγω αργής απορρόφησης πρωτεΐνης." },
+    { name: "Ανθότυρο φρέσκο (100g)", cat: "dairy", cal: 170, pro: 11, carb: 2, fat: 13, tags: ["all", "vegetarian"], ing: "Ανθότυρο", benefit: "Ελληνικό τυρί χαμηλό σε αλάτι με πρωτεΐνη ορού γάλακτος." },
+    { name: "Τυρί Φέτα (100g)", cat: "dairy", cal: 264, pro: 14, carb: 4, fat: 21, tags: ["all", "vegetarian"], ing: "Φέτα", benefit: "Πλούσια σε ασβέστιο, φώσφορο και βιταμίνη Β12 (κατανάλωση με μέτρο λόγω αλατιού)." },
+    { name: "Γάλα 1.5% λιπαρά (250ml / 1 ποτήρι)", cat: "dairy", cal: 115, pro: 8.5, carb: 12, fat: 3.8, tags: ["all", "vegetarian"], ing: "Γάλα", benefit: "Ενυδάτωση, ασβέστιο, κάλιο και πρωτεΐνη." },
+    { name: "Κεφίρ (250ml)", cat: "dairy", cal: 110, pro: 8, carb: 11, fat: 3.5, tags: ["all", "vegetarian"], ing: "Κεφίρ", benefit: "Κορυφαίο φυσικό προβιοτικό που ενισχύει το ανοσοποιητικό και τη χλωρίδα του εντέρου." },
+
+    // ΥΔΑΤΑΝΘΡΑΚΕΣ, ΔΗΜΗΤΡΙΑΚΑ & ΖΥΜΑΡΙΚΑ
+    { name: "Μακαρόνια / Ζυμαρικά βρασμένα (100g)", cat: "carbs", cal: 158, pro: 5.8, carb: 31, fat: 0.9, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Μακαρόνια", benefit: "Άμεση πηγή γλυκογόνου και ενέργειας για έντονες προπονήσεις." },
+    { name: "Μακαρόνια ολικής βρασμένα (100g)", cat: "carbs", cal: 148, pro: 6.2, carb: 29, fat: 1.1, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Μακαρόνια ολικής", benefit: "Περισσότερες φυτικές ίνες και πιο αργή απορρόφηση ενέργειας από τα λευκά." },
+    { name: "Ρύζι μπασμάτι / λευκό βρασμένο (100g)", cat: "carbs", cal: 130, pro: 2.7, carb: 28, fat: 0.3, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ρύζι μπασμάτι", benefit: "Πολύ εύπεπτος υδατάνθρακας, ιδανικός πριν και μετά την προπόνηση." },
+    { name: "Ρύζι καστανό βρασμένο (100g)", cat: "carbs", cal: 112, pro: 2.6, carb: 23, fat: 0.9, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ρύζι καστανό", benefit: "Πλούσιο σε μαγνήσιο, μαγγάνιο και φυτικές ίνες για σταθερό σάκχαρο." },
+    { name: "Βρώμη νιφάδες (100g)", cat: "carbs", cal: 375, pro: 13, carb: 66, fat: 6.5, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Βρώμη", benefit: "Περιέχει β-γλυκάνες που ρίχνουν τη χοληστερίνη και κρατούν τον κορεσμό." },
+    { name: "Πατάτα βραστή / φούρνου (100g)", cat: "carbs", cal: 87, pro: 1.9, carb: 20, fat: 0.1, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Πατάτες", benefit: "Υψηλός δείκτης κορεσμού, πλούσια σε κάλιο και βιταμίνη C με λίγες θερμίδες." },
+    { name: "Γλυκοπατάτα ψητή (100g)", cat: "carbs", cal: 90, pro: 2, carb: 21, fat: 0.1, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Γλυκοπατάτα", benefit: "Πλούσια σε β-καροτένιο (βιταμίνη Α), αντιοξειδωτικά και σύνθετους υδατάνθρακες." },
+    { name: "Ψωμί ολικής άλεσης (1 φέτα ~35g)", cat: "carbs", cal: 85, pro: 3.5, carb: 15, fat: 1.1, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ψωμί ολικής", benefit: "Φυτικές ίνες και βιταμίνες Β για καθημερινή ενέργεια." },
+    { name: "Ρυζογκοφρέτες (2 τεμάχια)", cat: "carbs", cal: 70, pro: 1.5, carb: 15, fat: 0.5, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ρυζογκοφρέτες", benefit: "Ελαφρύ, τραγανό σνακ χωρίς γλουτένη." },
+    { name: "Κινόα βρασμένη (100g)", cat: "carbs", cal: 120, pro: 4.4, carb: 21, fat: 1.9, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Κινόα", benefit: "Πλήρης φυτική πρωτεΐνη με όλα τα 9 απαραίτητα αμινοξέα και σίδηρο." },
+    // ΟΣΠΡΙΑ
+    { name: "Φακές βρασμένες / σούπα (100g)", cat: "legumes", cal: 116, pro: 9, carb: 20, fat: 0.4, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Φακές", benefit: "Εξαιρετική φυτική πηγή σιδήρου, πρωτεΐνης και φυτικών ινών για ενέργεια και καλή πέψη." },
+    { name: "Ρεβίθια βραστά / φούρνου (100g)", cat: "legumes", cal: 164, pro: 8.9, carb: 27, fat: 2.6, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ρεβίθια", benefit: "Σύνθετοι υδατάνθρακες χαμηλού γλυκαιμικού δείκτη και φυτική πρωτεΐνη για σταθερό σάκχαρο." },
+    { name: "Φασόλια γίγαντες / μέτρια βραστά (100g)", cat: "legumes", cal: 127, pro: 8.7, carb: 22.8, fat: 0.5, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Φασόλια", benefit: "Πλούσια σε φυτικές ίνες, κάλιο και φυλλικό οξύ που προστατεύουν την καρδιά." },
+    { name: "Φάβα μαγειρεμένη (100g)", cat: "legumes", cal: 135, pro: 8.5, carb: 23, fat: 1.2, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Φάβα", benefit: "Πολύ υψηλή περιεκτικότητα σε φυτική πρωτεΐνη και ίνες με χαμηλά λιπαρά." },
+    { name: "Αρακάς μαγειρεμένος (100g)", cat: "legumes", cal: 84, pro: 5.4, carb: 15, fat: 0.4, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Αρακάς", benefit: "Πλούσιος σε βιταμίνες Α, C, Κ και φυτικές ίνες." },
+
+    // ΦΡΟΥΤΑ & ΛΑΧΑΝΙΚΑ
+    { name: "Μπανάνα (1 μέτρια ~120g)", cat: "fruits", cal: 105, pro: 1.3, carb: 27, fat: 0.4, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Μπανάνα", benefit: "Πλούσια σε κάλιο και βιταμίνη Β6, προλαμβάνει τις κράμπες και δίνει άμεση ενέργεια." },
+    { name: "Μήλο (1 μέτριο ~150g)", cat: "fruits", cal: 78, pro: 0.4, carb: 21, fat: 0.2, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Μήλο", benefit: "Περιέχει πηκτίνη και αντιοξειδωτικά που βοηθούν το έντερο και μειώνουν την όρεξη." },
+    { name: "Πορτοκάλι (1 μέτριο ~140g)", cat: "fruits", cal: 65, pro: 1.3, carb: 16, fat: 0.2, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Πορτοκάλι", benefit: "Ενισχύει το ανοσοποιητικό με βιταμίνη C και ενυδατώνει τον οργανισμό." },
+    { name: "Φράουλες / Μούρα (100g)", cat: "fruits", cal: 35, pro: 0.7, carb: 8, fat: 0.3, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Φράουλες", benefit: "Ελάχιστες θερμίδες και πανίσχυρα αντιοξειδωτικά κατά της γήρανσης των κυττάρων." },
+    { name: "Ακτινίδιο (1 τεμάχιο ~75g)", cat: "fruits", cal: 46, pro: 0.8, carb: 11, fat: 0.4, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ακτινίδιο", benefit: "Περισσότερη βιταμίνη C από το πορτοκάλι και ένζυμα που διευκολύνουν την πέψη." },
+    { name: "Μπρόκολο βραστό / ατμού (100g)", cat: "fruits", cal: 35, pro: 2.4, carb: 7, fat: 0.4, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Μπρόκολο", benefit: "Υπερτροφή πλούσια σε βιταμίνη C, Κ, φυτικές ίνες και αντικαρκινικές ουσίες." },
+    { name: "Σπανάκι φρέσκο / βραστό (100g)", cat: "fruits", cal: 23, pro: 2.9, carb: 3.6, fat: 0.4, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Σπανάκι", benefit: "Πλούσιο σε μαγνήσιο, σίδηρο, λουτεΐνη για τα μάτια και νιτρικά άλατα για αντοχή." },
+    { name: "Ντομάτα & Αγγούρι σαλάτα (200g)", cat: "fruits", cal: 34, pro: 1.6, carb: 7.5, fat: 0.3, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ντομάτες, Αγγούρι", benefit: "Ενυδάτωση, λυκοπένιο και όγκος στο στομάχι με σχεδόν μηδενικές θερμίδες." },
+
+    // ΞΗΡΟΙ ΚΑΡΠΟΙ & ΚΑΛΑ ΛΙΠΑΡΑ
+    { name: "Ελαιόλαδο εξαιρετικό παρθένο (1 κ.σ. / 14g)", cat: "fats", cal: 119, pro: 0, carb: 0, fat: 13.5, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Ελαιόλαδο", benefit: "Θεμέλιο της μεσογειακής διατροφής, προστατεύει τα αγγεία και μειώνει τη φλεγμονή." },
+    { name: "Αμύγδαλα ωμά (30g / ~23 τεμάχια)", cat: "fats", cal: 174, pro: 6.3, carb: 6.5, fat: 15, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Αμύγδαλα", benefit: "Πλούσια σε βιταμίνη Ε, μαγνήσιο και καλά λιπαρά που προστατεύουν την καρδιά." },
+    { name: "Καρύδια (30g / ~7 ολόκληρα)", cat: "fats", cal: 196, pro: 4.5, carb: 4, fat: 19.5, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Καρύδια", benefit: "Η κορυφαία φυτική πηγή Ωμέγα-3 λιπαρών για τη μνήμη και τον εγκέφαλο." },
+    { name: "Αβοκάντο (100g / ~μισό μέτριο)", cat: "fats", cal: 160, pro: 2, carb: 8.5, fat: 14.7, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Αβοκάντο", benefit: "Μονοακόρεστα λιπαρά, κάλιο και φυτικές ίνες που χαρίζουν ενέργεια και κορεσμό." },
+    { name: "Φυστικοβούτυρο / Ταχίνι (1 κ.σ. / 16g)", cat: "fats", cal: 95, pro: 4, carb: 3.2, fat: 8, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Φυστικοβούτυρο", benefit: "Πυκνή ενέργεια, πρωτεΐνη και ασβέστιο (ειδικά το ταχίνι)." },
+    { name: "Μαύρη σοκολάτα >85% (25g)", cat: "fats", cal: 148, pro: 2.2, carb: 7, fat: 12, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Μαύρη σοκολάτα", benefit: "Πλούσια σε φλαβονοειδή, σίδηρο και μαγνήσιο, βελτιώνει τη διάθεση." },
+
+    // ΕΤΟΙΜΑ ΕΛΛΗΝΙΚΑ ΓΕΥΜΑΤΑ
+    { name: "Κοτόπουλο φιλέτο (180g) με ρύζι μπασμάτι", cat: "meals", cal: 520, pro: 48, carb: 55, fat: 9, tags: ["all", "dairyfree"], ing: "Στήθος κοτόπουλο, Ρύζι μπασμάτι, Σαλάτα", benefit: "Κλασικό αθλητικό γεύμα για μυϊκή ανάπτυξη και αναπλήρωση ενέργειας." },
+    { name: "Μπιφτέκια μοσχαρίσια (200g) με πατάτες φούρνου", cat: "meals", cal: 580, pro: 46, carb: 42, fat: 24, tags: ["all", "dairyfree"], ing: "Μοσχαρίσιος κιμάς, Πατάτες, Ελαιόλαδο", benefit: "Πλούσιο σε σίδηρο, βιταμίνη Β12 και πρωτεΐνη υψηλής βιολογικής αξίας." },
+    { name: "Ομελέτα με 3 αυγά, σπανάκι & ψωμί ολικής", cat: "meals", cal: 410, pro: 26, carb: 30, fat: 20, tags: ["all", "vegetarian", "dairyfree"], ing: "Αυγά, Σπανάκι, Ψωμί ολικής", benefit: "Πλήρες πρωινό ή μεσημεριανό που κρατά σταθερή την ινσουλίνη." },
+    { name: "Τοστ ολικής με διπλή γαλοπούλα & τυρί light", cat: "meals", cal: 290, pro: 24, carb: 28, fat: 8, tags: ["all"], ing: "Ψωμί ολικής, Φιλέτο γαλοπούλας, Τυρί light", benefit: "Γρήγορο, ισορροπημένο γεύμα πλούσιο σε πρωτεΐνη για το γραφείο ή το σχολείο." },
+    { name: "Χωριάτικη σαλάτα με φέτα (80g) & 1 κ.σ. λάδι", cat: "meals", cal: 380, pro: 13, carb: 16, fat: 29, tags: ["all", "vegetarian"], ing: "Ντομάτες, Αγγούρι, Φέτα, Ελιές, Ελαιόλαδο", benefit: "Πλούσια σε αντιοξειδωτικά, ασβέστιο και υγιεινά μονοακόρεστα λιπαρά." },
+    { name: "Σπανακόρυζο λεμονάτο (1 μερίδα ~300g)", cat: "meals", cal: 340, pro: 8, carb: 52, fat: 11, tags: ["all", "fasting", "vegetarian", "dairyfree"], ing: "Σπανάκι, Ρύζι, Ελαιόλαδο, Λεμόνι", benefit: "Παραδοσιακό νηστίσιμο πιάτο με σίδηρο, βιταμίνη C (από το λεμόνι) και σύνθετους υδατάνθρακες." }
   ];
 
   const sosSnacksDB = [
@@ -233,16 +327,161 @@
     "Μια προπόνηση 15 λεπτών είναι πάντα καλύτερη από καμία προπόνηση!",
     "Πιες ένα ποτήρι νερό τώρα — πολλές φορές η πείνα είναι απλώς δίψα."
   ];
+  const warmupDB = {
+    upper: [
+      { name: "Περιστροφές ώμων & χεριών", dur: "45 δευτ.", q: "arm circles shoulder warmup" },
+      { name: "Cat-Cow (Κάμψη-Έκταση ράχης)", dur: "45 δευτ.", q: "cat cow stretch proper form" },
+      { name: "Ανοίγματα στήθους & στροφές κορμού", dur: "45 δευτ.", q: "thoracic spine rotation warmup" }
+    ],
+    lower: [
+      { name: "Jumping Jacks (Επιτόπια αλματάκια)", dur: "60 δευτ.", q: "jumping jacks proper form" },
+      { name: "Αιωρήσεις ποδιών (Leg Swings)", dur: "45 δευτ.", q: "leg swings hip warmup" },
+      { name: "Καθίσματα χωρίς βάρος (Αργά)", dur: "45 δευτ.", q: "bodyweight squat warmup" }
+    ],
+    full: [
+      { name: "Jumping Jacks", dur: "60 δευτ.", q: "jumping jacks proper form" },
+      { name: "Inchworms (Περπάτημα χεριών)", dur: "45 δευτ.", q: "inchworm exercise proper form" },
+      { name: "World's Greatest Stretch", dur: "45 δευτ.", q: "worlds greatest stretch warmup" }
+    ]
+  };
+
+  const cooldownDB = {
+    upper: [
+      { name: "Διάταση στήθους στον τοίχο", dur: "30 δευτ. / πλευρά", q: "doorway chest stretch proper form" },
+      { name: "Διάταση τρικεφάλων & ώμων", dur: "30 δευτ. / χέρι", q: "overhead tricep shoulder stretch" },
+      { name: "Child's Pose (Διάταση πλάτης)", dur: "45 δευτ.", q: "childs pose stretch proper form" }
+    ],
+    lower: [
+      { name: "Διάταση τετρακεφάλων όρθιος", dur: "30 δευτ. / πόδι", q: "standing quad stretch proper form" },
+      { name: "Διάταση οπίσθιων μηριαίων", dur: "30 δευτ. / πόδι", q: "hamstring stretch proper form" },
+      { name: "Διάταση γλουτών (Figure-4)", dur: "30 δευτ. / πλευρά", q: "figure four glute stretch" }
+    ],
+    full: [
+      { name: "Child's Pose", dur: "45 δευτ.", q: "childs pose stretch proper form" },
+      { name: "Cobra Stretch (Κοιλιακοί & Μέση)", dur: "40 δευτ.", q: "cobra stretch proper form" },
+      { name: "Διάταση οπίσθιων μηριαίων & γάμπας", dur: "30 δευτ. / πόδι", q: "hamstring calf stretch" }
+    ]
+  };
 
   const exLibrary = {
-    full: { bodyweight: [{ name: "Burpees", q: "burpees proper form" }, { name: "Καθίσματα", q: "bodyweight squat proper form" }, { name: "Κάμψεις", q: "push ups proper form" }, { name: "Προβολές", q: "lunges proper form" }, { name: "Mountain Climbers", q: "mountain climbers proper form" }], gym: [{ name: "Άρσεις Θανάτου", q: "deadlift proper form" }, { name: "Πιέσεις στήθους αλτήρες", q: "dumbbell bench press proper form" }, { name: "Κωπηλατική τροχαλία", q: "seated cable row proper form" }, { name: "Leg Press", q: "leg press proper form" }, { name: "Πιέσεις ώμων", q: "dumbbell shoulder press proper form" }] },
-    chest: { bodyweight: [{ name: "Κάμψεις", q: "push ups proper form" }, { name: "Επικλινείς κάμψεις", q: "incline push ups proper form" }, { name: "Βυθίσεις πάγκου", q: "bench dips proper form" }, { name: "Diamond Push-ups", q: "diamond push ups proper form" }], gym: [{ name: "Πιέσεις πάγκου μπάρα", q: "barbell bench press proper form" }, { name: "Επικλινείς αλτήρες", q: "incline dumbbell press proper form" }, { name: "Ανοίγματα στήθους", q: "dumbbell chest fly proper form" }, { name: "Τρικέφαλοι τροχαλία", q: "tricep pushdown proper form" }] },
-    back: { bodyweight: [{ name: "Έλξεις", q: "pull ups proper form" }, { name: "Superman", q: "superman exercise proper form" }, { name: "Inverted Row", q: "inverted row proper form" }, { name: "I-Y-T Raises", q: "prone I Y T raises proper form" }], gym: [{ name: "Έλξεις τροχαλίας", q: "lat pulldown proper form" }, { name: "Κωπηλατική μπάρα", q: "barbell row proper form" }, { name: "Κωπηλατική αλτήρας", q: "dumbbell row proper form" }, { name: "Δικέφαλοι μπάρα", q: "barbell curl proper form" }] },
-    legs: { bodyweight: [{ name: "Air Squats", q: "air squats proper form" }, { name: "Βουλγαρικά καθίσματα", q: "bulgarian split squat proper form" }, { name: "Γέφυρα γλουτών", q: "glute bridge proper form" }, { name: "Γάμπες", q: "standing calf raises proper form" }], gym: [{ name: "Squats μπάρα", q: "barbell squat proper form" }, { name: "RDL", q: "romanian deadlift proper form" }, { name: "Leg Extension", q: "leg extension proper form" }, { name: "Leg Curl", q: "seated leg curl proper form" }] },
-    shoulders: { bodyweight: [{ name: "Pike Push-ups", q: "pike push ups proper form" }, { name: "Πλάγιες εκτάσεις", q: "lateral raises proper form" }, { name: "Plank Shoulder Taps", q: "plank shoulder taps proper form" }, { name: "Arm Circles", q: "arm circles exercise" }], gym: [{ name: "Πιέσεις ώμων αλτήρες", q: "dumbbell shoulder press proper form" }, { name: "Πλάγιες εκτάσεις", q: "dumbbell lateral raise proper form" }, { name: "Face Pulls", q: "face pulls proper form" }, { name: "Προτάσεις ώμων", q: "front raise proper form" }] },
-    abs: { bodyweight: [{ name: "Σανίδα (Plank)", q: "plank proper form" }, { name: "Ροκανίσματα", q: "crunches proper form" }, { name: "Leg Raises", q: "lying leg raises proper form" }, { name: "Bicycle Crunches", q: "bicycle crunches proper form" }], gym: [{ name: "Cable Crunches", q: "cable crunch proper form" }, { name: "Hanging Leg Raises", q: "hanging leg raises proper form" }, { name: "Woodchoppers", q: "cable woodchopper proper form" }, { name: "Weighted Plank", q: "weighted plank proper form" }] }
+    full: {
+      type: "full",
+      bodyweight: [
+        { name: "Burpees", target: "Όλο το σώμα & Καρδιοαναπνευστικό", q: "burpees proper form", alt: "Mountain Climbers", altQ: "mountain climbers proper form" },
+        { name: "Καθίσματα (Squats)", target: "Τετρακέφαλοι & Γλουτοί", q: "bodyweight squat proper form", alt: "Sumo Squats", altQ: "sumo squat proper form" },
+        { name: "Κάμψεις (Push-ups)", target: "Στήθος, Ώμοι & Τρικέφαλοι", q: "push ups proper form", alt: "Κάμψεις σε επικλινή θέση", altQ: "incline push ups proper form" },
+        { name: "Προβολές (Lunges)", target: "Πόδια & Ισορροπία", q: "forward lunges proper form", alt: "Προβολές προς τα πίσω", altQ: "reverse lunges proper form" },
+        { name: "Σανίδα (Plank)", target: "Κορμός & Κοιλιακοί", q: "plank proper form", alt: "Σανίδα με άγγιγμα ώμων", altQ: "plank shoulder taps proper form" },
+        { name: "Γέφυρα γλουτών (Glute Bridge)", target: "Γλουτοί & Οπίσθιοι μηριαίοι", q: "glute bridge proper form", alt: "Single-Leg Glute Bridge", altQ: "single leg glute bridge proper form" },
+        { name: "Superman (Ραχιαίοι)", target: "Κάτω πλάτη & Ορθοστατικοί", q: "superman exercise proper form", alt: "Bird-Dog", altQ: "bird dog exercise proper form" },
+        { name: "Bicycle Crunches", target: "Πλάγιοι & Ορθοί κοιλιακοί", q: "bicycle crunches proper form", alt: "Russian Twists", altQ: "russian twists proper form" }
+      ],
+      gym: [
+        { name: "Άρσεις Θανάτου (Deadlifts)", target: "Οπίσθια αλυσίδα & Πλάτη", q: "barbell deadlift proper form", alt: "Ρουμάνικες άρσεις με αλτήρες", altQ: "dumbbell romanian deadlift proper form" },
+        { name: "Πιέσεις στήθους με αλτήρες", target: "Στήθος & Τρικέφαλοι", q: "dumbbell bench press proper form", alt: "Πιέσεις στήθους σε μηχάνημα", altQ: "chest press machine proper form" },
+        { name: "Εμπροσθολαίμιες έλξεις τροχαλίας", target: "Πλατύς ραχιαίος (Πλάτη)", q: "lat pulldown proper form", alt: "Υποβοηθούμενες έλξεις", altQ: "assisted pull up machine proper form" },
+        { name: "Πρέσα ποδιών (Leg Press)", target: "Τετρακέφαλοι & Γλουτοί", q: "leg press proper form", alt: "Goblet Squats με αλτήρα", altQ: "goblet squat proper form" },
+        { name: "Πιέσεις ώμων με αλτήρες", target: "Εμπρόσθιοι & Πλάγιοι δελτοειδείς", q: "dumbbell shoulder press proper form", alt: "Πιέσεις ώμων σε μηχάνημα", altQ: "shoulder press machine proper form" },
+        { name: "Κωπηλατική στην τροχαλία", target: "Μέση πλάτη & Δικέφαλοι", q: "seated cable row proper form", alt: "Κωπηλατική με αλτήρα", altQ: "one arm dumbbell row proper form" },
+        { name: "Face Pulls στην τροχαλία", target: "Πίσω ώμοι & Στάση σώματος", q: "face pulls proper form", alt: "Reverse Pec Deck", altQ: "reverse pec deck proper form" },
+        { name: "Ροκανίσματα στην τροχαλία", target: "Κοιλιακοί", q: "cable crunch proper form", alt: "Άρσεις ποδιών σε δίζυγο", altQ: "hanging leg raises proper form" }
+      ]
+    },
+    chest: {
+      type: "upper",
+      bodyweight: [
+        { name: "Κλασικές Κάμψεις", target: "Μέσο στήθος", q: "push ups proper form", alt: "Κάμψεις στα γόνατα", altQ: "knee push ups proper form" },
+        { name: "Κάμψεις σε επικλινή θέση (πόδια ψηλά)", target: "Άνω στήθος", q: "decline push ups proper form", alt: "Pike Push-ups", altQ: "pike push ups proper form" },
+        { name: "Ανοιχτές κάμψεις (Wide Push-ups)", target: "Εξωτερικό στήθος", q: "wide grip push ups proper form", alt: "Archer Push-ups", altQ: "archer push ups proper form" },
+        { name: "Diamond Push-ups", target: "Εσωτερικό στήθος & Τρικέφαλοι", q: "diamond push ups proper form", alt: "Κάμψεις με κλειστή λαβή", altQ: "close grip push ups proper form" },
+        { name: "Βυθίσεις τρικεφάλων σε πάγκο/καρέκλα", target: "Τρικέφαλοι", q: "bench dips proper form", alt: "Tricep Extensions στο πάτωμα", altQ: "bodyweight tricep extension proper form" },
+        { name: "Πιέσεις στήθους ισομετρικές (παλάμες)", target: "Στήθος", q: "isometric chest squeeze", alt: "Slow Negative Push-ups", altQ: "eccentric push ups proper form" }
+      ],
+      gym: [
+        { name: "Πιέσεις πάγκου με μπάρα", target: "Συνολικό στήθος", q: "barbell bench press proper form", alt: "Πιέσεις πάγκου με αλτήρες", altQ: "dumbbell bench press proper form" },
+        { name: "Επικλινείς πιέσεις με αλτήρες", target: "Άνω στήθος", q: "incline dumbbell press proper form", alt: "Επικλινής πάγκος με μπάρα", altQ: "incline barbell bench press proper form" },
+        { name: "Ανοίγματα στήθους (Dumbbell Flyes)", target: "Διάταση & Εσωτερικό στήθος", q: "dumbbell chest fly proper form", alt: "Pec Deck (Πεταλούδα)", altQ: "pec deck fly proper form" },
+        { name: "Cable Crossover (Τροχαλία)", target: "Κάτω & Εσωτερικό στήθος", q: "cable crossover proper form", alt: "Βυθίσεις σε δίζυγο", altQ: "chest dips proper form" },
+        { name: "Πιέσεις τρικεφάλων με σχοινί", target: "Τρικέφαλοι (Έξω κεφαλή)", q: "tricep rope pushdown proper form", alt: "Πιέσεις με ίσια λαβή", altQ: "straight bar tricep pushdown proper form" },
+        { name: "Γαλλικές πιέσεις (Skullcrushers)", target: "Τρικέφαλοι (Μακρά κεφαλή)", q: "skullcrushers proper form", alt: "Εκτάσεις τρικεφάλων πάνω από το κεφάλι", altQ: "overhead dumbbell tricep extension proper form" }
+      ]
+    },
+    back: {
+      type: "upper",
+      bodyweight: [
+        { name: "Έλξεις (Pull-ups)", target: "Πλατύς ραχιαίος", q: "pull ups proper form", alt: "Αρνητικές έλξεις", altQ: "negative pull ups proper form" },
+        { name: "Chin-ups (Ανάστροφη λαβή)", target: "Πλάτη & Δικέφαλοι", q: "chin ups proper form", alt: "Inverted Row", altQ: "inverted row proper form" },
+        { name: "Superman (Ραχιαίοι)", target: "Κάτω πλάτη", q: "superman exercise proper form", alt: "Aquaman / Swimmers", altQ: "swimmer exercise proper form" },
+        { name: "I-Y-T Raises στο πάτωμα", target: "Άνω πλάτη & Τραπεζοειδείς", q: "prone I Y T raises proper form", alt: "Reverse Snow Angels", altQ: "reverse snow angels proper form" },
+        { name: "Dead Hang (Κρέμασμα σε μονόζυγο)", target: "Λαβή & Αποσυμπίεση σπονδύλων", q: "dead hang exercise proper form", alt: "Scapular Pull-ups", altQ: "scapular pull ups proper form" },
+        { name: "Doorway Rows (Κωπηλατική)", target: "Μέση πλάτη & Δικέφαλοι", q: "doorway row exercise", alt: "Towel Rows", altQ: "towel row exercise" }
+      ],
+      gym: [
+        { name: "Εμπροσθολαίμιες έλξεις τροχαλίας", target: "Εύρος πλάτης", q: "lat pulldown proper form", alt: "Έλξεις με κλειστή λαβή (V-bar)", altQ: "close grip lat pulldown proper form" },
+        { name: "Κωπηλατική με μπάρα", target: "Πάχος πλάτης", q: "barbell bent over row proper form", alt: "T-Bar Row", altQ: "t bar row proper form" },
+        { name: "Κωπηλατική με αλτήρα (1 χέρι)", target: "Πλατύς ραχιαίος", q: "one arm dumbbell row proper form", alt: "Κωπηλατική σε μηχάνημα", altQ: "seated row machine proper form" },
+        { name: "Pullover στην τροχαλία", target: "Πλατύς ραχιαίος", q: "straight arm lat pulldown proper form", alt: "Pullover με αλτήρα", altQ: "dumbbell pullover proper form" },
+        { name: "Κάμψεις δικεφάλων με μπάρα", target: "Δικέφαλοι", q: "barbell bicep curl proper form", alt: "Κάμψεις στο μαξιλάρι (Preacher)", altQ: "preacher curl proper form" },
+        { name: "Σφυριά (Hammer Curls)", target: "Βραχιόνιος & Πήχεις", q: "hammer curls proper form", alt: "Κάμψεις δικεφάλων στην τροχαλία", altQ: "cable bicep curl proper form" }
+      ]
+    },
+    legs: {
+      type: "lower",
+      bodyweight: [
+        { name: "Καθίσματα (Air Squats)", target: "Τετρακέφαλοι & Γλουτοί", q: "air squats proper form", alt: "Jump Squats", altQ: "jump squats proper form" },
+        { name: "Βουλγαρικά καθίσματα", target: "Τετρακέφαλοι & Γλουτοί (Μονόπλευρα)", q: "bulgarian split squat proper form", alt: "Προβολές περπατητές", altQ: "walking lunges proper form" },
+        { name: "Γέφυρα γλουτών (Glute Bridges)", target: "Γλουτοί & Οπίσθιοι μηριαίοι", q: "glute bridge proper form", alt: "Hip Thrust σε καναπέ/πάγκο", altQ: "elevated glute bridge proper form" },
+        { name: "Wall Sit (Κάθισμα στον τοίχο)", target: "Αντοχή τετρακεφάλων", q: "wall sit exercise proper form", alt: "Pulse Squats", altQ: "pulse squats proper form" },
+        { name: "Πλάγιες προβολές (Side Lunges)", target: "Προσαγωγοί & Γλουτοί", q: "side lunges proper form", alt: "Curtsy Lunges", altQ: "curtsy lunges proper form" },
+        { name: "Ακροστασίες για γάμπες", target: "Γάμπες", q: "standing calf raises proper form", alt: "Single-Leg Calf Raises", altQ: "single leg calf raise proper form" }
+      ],
+      gym: [
+        { name: "Καθίσματα με μπάρα (Squats)", target: "Συνολικά πόδια", q: "barbell back squat proper form", alt: "Hack Squat / Smith Squat", altQ: "hack squat machine proper form" },
+        { name: "Ρουμάνικες άρσεις θανάτου (RDL)", target: "Οπίσθιοι μηριαίοι & Γλουτοί", q: "romanian deadlift proper form", alt: "Good Mornings", altQ: "barbell good mornings proper form" },
+        { name: "Πρέσα ποδιών (Leg Press)", target: "Τετρακέφαλοι & Γλουτοί", q: "leg press proper form", alt: "Προβολές με αλτήρες", altQ: "dumbbell lunges proper form" },
+        { name: "Εκτάσεις τετρακεφάλων", target: "Τετρακέφαλοι", q: "leg extension machine proper form", alt: "Sissy Squats", altQ: "sissy squat proper form" },
+        { name: "Κάμψεις μηριαίων (Leg Curl)", target: "Οπίσθιοι μηριαίοι", q: "seated leg curl proper form", alt: "Lying Leg Curl", altQ: "lying leg curl proper form" },
+        { name: "Γάμπες στο μηχάνημα", target: "Γάμπες", q: "calf raise machine proper form", alt: "Γάμπες στην πρέσα", altQ: "leg press calf raise proper form" }
+      ]
+    },
+    shoulders: {
+      type: "upper",
+      bodyweight: [
+        { name: "Pike Push-ups", target: "Εμπρόσθιοι & Πλάγιοι ώμοι", q: "pike push ups proper form", alt: "Elevated Pike Push-ups", altQ: "elevated pike push ups proper form" },
+        { name: "Πλάγιες εκτάσεις (με μπουκάλια/βάρος)", target: "Πλάγιοι δελτοειδείς", q: "lateral raises proper form", alt: "Egyptian Lateral Raises", altQ: "egyptian lateral raise" },
+        { name: "Σανίδα με άγγιγμα ώμων", target: "Σταθερότητα ώμων & Κορμός", q: "plank shoulder taps proper form", alt: "Plank Up-Downs", altQ: "plank up downs proper form" },
+        { name: "Rear Delt Flyes σκυφτός", target: "Πίσω ώμοι", q: "bent over rear delt fly proper form", alt: "Prone W-Raises", altQ: "prone w raise exercise" },
+        { name: "Κύκλοι χεριών (Arm Circles)", target: "Αντοχή ώμων", q: "arm circles exercise", alt: "Front Raises με βάρος", altQ: "front raise exercise" }
+      ],
+      gym: [
+        { name: "Πιέσεις ώμων με αλτήρες", target: "Συνολικοί ώμοι", q: "seated dumbbell shoulder press proper form", alt: "Military Press με μπάρα", altQ: "standing overhead barbell press proper form" },
+        { name: "Πλάγιες εκτάσεις με αλτήρες", target: "Πλάγιοι δελτοειδείς (Εύρος)", q: "dumbbell lateral raise proper form", alt: "Πλάγιες εκτάσεις στην τροχαλία", altQ: "cable lateral raise proper form" },
+        { name: "Face Pulls στην τροχαλία", target: "Πίσω ώμοι & Στροφείς", q: "face pulls proper form", alt: "Reverse Pec Deck", altQ: "reverse pec deck proper form" },
+        { name: "Προτάσεις ώμων με αλτήρες", target: "Εμπρόσθιοι δελτοειδείς", q: "dumbbell front raise proper form", alt: "Arnold Press", altQ: "arnold press proper form" },
+        { name: "Shrugs με αλτήρες", target: "Τραπεζοειδείς", q: "dumbbell shrugs proper form", alt: "Barbell Shrugs", altQ: "barbell shrugs proper form" }
+      ]
+    },
+    abs: {
+      type: "full",
+      bodyweight: [
+        { name: "Σανίδα (Plank)", target: "Εγκάρσιος κοιλιακός (Βαθύς κορμός)", q: "how to plank proper form", alt: "RKC Plank", altQ: "rkc plank proper form" },
+        { name: "Ροκανίσματα (Crunches)", target: "Άνω κοιλιακοί", q: "crunches proper form", alt: "Dead Bug", altQ: "dead bug exercise proper form" },
+        { name: "Ψαλιδάκια ποδιών (Leg Raises)", target: "Κάτω κοιλιακοί", q: "lying leg raises proper form", alt: "Reverse Crunches", altQ: "reverse crunches proper form" },
+        { name: "Ποδήλατο (Bicycle Crunches)", target: "Πλάγιοι κοιλιακοί", q: "bicycle crunches proper form", alt: "Heel Touches", altQ: "heel touches exercise proper form" },
+        { name: "Πλάγια σανίδα (Side Plank)", target: "Πλάγιοι & Σταθερότητα μέσης", q: "side plank proper form", alt: "Russian Twists", altQ: "russian twists proper form" }
+      ],
+      gym: [
+        { name: "Ροκανίσματα στην τροχαλία", target: "Ορθός κοιλιακός", q: "cable crunch proper form", alt: "Ab Crunch Machine", altQ: "ab crunch machine proper form" },
+        { name: "Άρσεις ποδιών σε δίζυγο", target: "Κάτω κοιλιακοί", q: "hanging leg raises proper form", alt: "Captain's Chair Knee Raises", altQ: "captains chair leg raise proper form" },
+        { name: "Woodchoppers στην τροχαλία", target: "Πλάγιοι κοιλιακοί (Περιστροφή)", q: "cable woodchopper proper form", alt: "Pallof Press", altQ: "pallof press proper form" },
+        { name: "Ab Wheel Rollouts", target: "Όλος ο κορμός", q: "ab wheel rollout proper form", alt: "Plank με βάρος", altQ: "weighted plank proper form" },
+        { name: "Decline Sit-ups (Επικλινής πάγκος)", target: "Κοιλιακοί", q: "decline sit ups proper form", alt: "V-Ups", altQ: "v ups exercise proper form" }
+      ]
+    }
   };
-  let state = JSON.parse(localStorage.getItem('fitLifeProV1')) || {
+  let currentFoodCat = 'all';
+
+  let state = JSON.parse(localStorage.getItem('fitLifeProV2')) || {
     setupDone: false,
     profile: { gender: 'male', age: 30, height: 175, weight: 75, activity: 1.375, goal: 'maintain', diet: 'all' },
     targets: { cal: 2100, pro: 145, carb: 220, fat: 70, water: 8 },
@@ -250,74 +489,217 @@
     workoutDays: [], activeDayIdx: 0, restSeconds: 60
   };
 
-  function saveState() { localStorage.setItem('fitLifeProV1', JSON.stringify(state)); renderAll(); }
-  function openProfileModal() {
-    document.getElementById('p-gender').value = state.profile.gender; document.getElementById('p-age').value = state.profile.age;
-    document.getElementById('p-height').value = state.profile.height; document.getElementById('p-weight').value = state.profile.weight;
-    document.getElementById('p-activity').value = state.profile.activity; document.getElementById('p-goal').value = state.profile.goal;
-    document.getElementById('p-diet').value = state.profile.diet; document.getElementById('profile-modal').classList.add('open');
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2600);
   }
+
+  function saveState() {
+    localStorage.setItem('fitLifeProV2', JSON.stringify(state));
+    renderAll();
+  }
+
+  function openProfileModal() {
+    document.getElementById('p-gender').value = state.profile.gender;
+    document.getElementById('p-age').value = state.profile.age;
+    document.getElementById('p-height').value = state.profile.height;
+    document.getElementById('p-weight').value = state.profile.weight;
+    document.getElementById('p-activity').value = state.profile.activity;
+    document.getElementById('p-goal').value = state.profile.goal;
+    document.getElementById('p-diet').value = state.profile.diet;
+    document.getElementById('profile-modal').classList.add('open');
+  }
+
   function saveProfile() {
-    const g = document.getElementById('p-gender').value, age = parseInt(document.getElementById('p-age').value) || 30, h = parseInt(document.getElementById('p-height').value) || 175, w = parseFloat(document.getElementById('p-weight').value) || 75, act = parseFloat(document.getElementById('p-activity').value), goal = document.getElementById('p-goal').value, diet = document.getElementById('p-diet').value;
+    const g = document.getElementById('p-gender').value;
+    const age = parseInt(document.getElementById('p-age').value) || 30;
+    const h = parseInt(document.getElementById('p-height').value) || 175;
+    const w = parseFloat(document.getElementById('p-weight').value) || 75;
+    const act = parseFloat(document.getElementById('p-activity').value);
+    const goal = document.getElementById('p-goal').value;
+    const diet = document.getElementById('p-diet').value;
+
     let bmr = (10 * w) + (6.25 * h) - (5 * age) + (g === 'male' ? 5 : -161);
     let tdee = Math.round(bmr * act) + (goal === 'fatloss' ? -400 : (goal === 'muscle' ? 300 : (goal === 'strength' ? 200 : 0)));
-    const pro = Math.round(w * (goal === 'muscle' || goal === 'fatloss' ? 2.0 : 1.7)), fat = Math.round((tdee * 0.28) / 9), carb = Math.max(50, Math.round((tdee - (pro * 4) - (fat * 9)) / 4)), water = Math.max(6, Math.round((w * 0.033) * 4));
-    state.profile = { gender: g, age, height: h, weight: w, activity: act, goal, diet }; state.targets = { cal: tdee, pro, carb, fat, water }; state.setupDone = true;
-    document.getElementById('profile-modal').classList.remove('open'); saveState();
+    const pro = Math.round(w * (goal === 'muscle' || goal === 'fatloss' ? 2.0 : 1.7));
+    const fat = Math.round((tdee * 0.28) / 9);
+    const carb = Math.max(50, Math.round((tdee - (pro * 4) - (fat * 9)) / 4));
+    const water = Math.max(6, Math.round((w * 0.033) * 4));
+
+    state.profile = { gender: g, age, height: h, weight: w, activity: act, goal, diet };
+    state.targets = { cal: tdee, pro, carb, fat, water };
+    state.setupDone = true;
+    document.getElementById('profile-modal').classList.remove('open');
+    saveState();
+    showToast("✅ Οι στόχοι σου ενημερώθηκαν!");
   }
+
+  function setFoodCat(cat, btn) {
+    currentFoodCat = cat;
+    document.querySelectorAll('#food-cats .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderFoodCatalog();
+  }
+
   function openFoodModal(f) {
-    document.getElementById('fm-title').innerText = f.name; document.getElementById('fm-macros').innerText = `${f.cal} kcal · ${f.pro}g Πρωτ. · ${f.carb}g Υδατ. · ${f.fat}g Λιπ.`;
-    document.getElementById('fm-benefit').innerHTML = `<strong>✨ Σε τι σε βοηθάει:</strong><br>${f.benefit}`; document.getElementById('fm-ing').innerText = f.ing;
-    document.getElementById('fm-add-btn').onclick = () => { addFoodToToday(f); closeFoodModal(); }; document.getElementById('food-modal').classList.add('open');
+    document.getElementById('fm-title').innerText = f.name;
+    document.getElementById('fm-macros').innerText = `${f.cal} kcal · ${f.pro}g Πρωτ. · ${f.carb}g Υδατ. · ${f.fat}g Λιπ.`;
+    document.getElementById('fm-benefit').innerHTML = `<strong>✨ Σε τι σε βοηθάει:</strong><br>${f.benefit}`;
+    document.getElementById('fm-ing').innerText = f.ing;
+    document.getElementById('fm-add-btn').onclick = () => {
+      addFoodToToday(f);
+      closeFoodModal();
+      showToast("✅ Προστέθηκε στο ημερολόγιο!");
+    };
+    document.getElementById('food-modal').classList.add('open');
   }
   function closeFoodModal() { document.getElementById('food-modal').classList.remove('open'); }
+
   function addFoodToToday(f) {
-    state.todayMeals.push({ name: f.name, cal: f.cal, pro: f.pro, carb: f.carb, fat: f.fat });
-    if (f.ing) f.ing.split(',').forEach(i => { const c = i.trim(); if (c && !state.shop.some(s => s.text.toLowerCase() === c.toLowerCase())) state.shop.push({ text: c, done: false }); });
+    state.todayMeals.push({ name: f.name, cal: Math.round(f.cal), pro: Math.round(f.pro), carb: Math.round(f.carb), fat: Math.round(f.fat) });
+    if (f.ing) {
+      f.ing.split(',').forEach(i => {
+        const c = i.trim();
+        if (c && !state.shop.some(s => s.text.toLowerCase() === c.toLowerCase())) {
+          state.shop.push({ text: c, done: false });
+        }
+      });
+    }
     saveState();
   }
-  function addCustomMeal() {
-    const name = document.getElementById('custom-meal-name').value.trim(); if (!name) return;
-    state.todayMeals.push({ name, cal: parseInt(document.getElementById('custom-meal-cal').value) || 0, pro: parseInt(document.getElementById('custom-meal-pro').value) || 0, carb: parseInt(document.getElementById('custom-meal-carb').value) || 0, fat: parseInt(document.getElementById('custom-meal-fat').value) || 0 });
-    ['custom-meal-name', 'custom-meal-cal', 'custom-meal-pro', 'custom-meal-carb', 'custom-meal-fat'].forEach(id => document.getElementById(id).value = ''); saveState();
+
+  function autoCalcCustomMeal() {
+    const q = document.getElementById('custom-meal-name').value.trim().toLowerCase();
+    const grams = parseFloat(document.getElementById('custom-meal-grams').value) || 100;
+    if (q.length < 2) return;
+    const match = foodsDB.find(f => f.name.toLowerCase().includes(q));
+    if (match) {
+      const ratio = grams / 100;
+      document.getElementById('custom-meal-cal').value = Math.round(match.cal * ratio);
+      document.getElementById('custom-meal-pro').value = Math.round(match.pro * ratio);
+      document.getElementById('custom-meal-carb').value = Math.round(match.carb * ratio);
+      document.getElementById('custom-meal-fat').value = Math.round(match.fat * ratio);
+    }
   }
+
+  function addCustomMeal() {
+    const name = document.getElementById('custom-meal-name').value.trim();
+    const grams = document.getElementById('custom-meal-grams').value || 100;
+    if (!name) return;
+    const cal = parseInt(document.getElementById('custom-meal-cal').value) || 0;
+    const pro = parseInt(document.getElementById('custom-meal-pro').value) || 0;
+    const carb = parseInt(document.getElementById('custom-meal-carb').value) || 0;
+    const fat = parseInt(document.getElementById('custom-meal-fat').value) || 0;
+    state.todayMeals.push({ name: `${name} (${grams}g)`, cal, pro, carb, fat });
+    ['custom-meal-name', 'custom-meal-cal', 'custom-meal-pro', 'custom-meal-carb', 'custom-meal-fat'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('custom-meal-grams').value = '100';
+    saveState();
+    showToast("✅ Το γεύμα καταχωρήθηκε!");
+  }
+
   function removeTodayMeal(i) { state.todayMeals.splice(i, 1); saveState(); }
-  function clearTodayMeals() { state.todayMeals = []; state.water = 0; saveState(); }
+  function clearTodayMeals() { state.todayMeals = []; state.water = 0; saveState(); showToast("🔄 Ξεκίνησε νέα μέρα!"); }
   function changeWater(d) { state.water = Math.max(0, state.water + d); saveState(); }
+
   function openSosModal() {
     const list = document.getElementById('sos-list'); list.innerHTML = '';
     sosSnacksDB.filter(s => s.tags.includes(state.profile.diet)).forEach(s => {
       const div = document.createElement('div'); div.className = 'item';
       div.innerHTML = `<div style="flex:1"><div class="food-title">${s.name}</div><div class="food-macros">${s.cal} kcal · ${s.pro}g Πρωτ.</div><small style="color:var(--sub);">${s.benefit}</small></div><button class="btn btn-sm btn-green">+ Φάε</button>`;
-      div.querySelector('button').onclick = () => { addFoodToToday(s); closeSosModal(); }; list.appendChild(div);
+      div.querySelector('button').onclick = () => { addFoodToToday(s); closeSosModal(); showToast("✅ Προστέθηκε το σνακ!"); };
+      list.appendChild(div);
     });
     document.getElementById('sos-modal').classList.add('open');
   }
   function closeSosModal() { document.getElementById('sos-modal').classList.remove('open'); }
-  function buildWorkoutPlan() {
-    const split = document.getElementById('w-split').value, goal = document.getElementById('w-goal').value, muscle = document.getElementById('w-muscle').value, level = document.getElementById('w-level').value, equip = document.getElementById('w-equip').value, time = parseInt(document.getElementById('w-time').value);
-    let setsReps = goal === 'fatloss' ? (level === 'beginner' ? "3 x 15" : "4 x 18") : (goal === 'muscle' ? (level === 'beginner' ? "3 x 10" : "4 x 10-12") : (goal === 'strength' ? "5 x 5" : "3 x 15"));
-    state.restSeconds = goal === 'fatloss' ? 45 : (goal === 'muscle' ? 90 : (goal === 'strength' ? 120 : 60));
-    const count = time === 15 ? 3 : (time === 30 ? 4 : 5);
-    const makeDay = (t, m) => ({ title: t, warmup: "4' Ελαφρύ ζέσταμα & κινητικότητα αρθρώσεων", cooldown: "3' Διατάσεις & αποθεραπεία", exercises: exLibrary[m][equip].slice(0, count).map(e => ({ name: e.name, sets: setsReps, q: e.q, done: false })) });
-    if (split === 'single') state.workoutDays = [makeDay("Σημερινή Προπόνηση", muscle)];
-    else if (split === '3day') state.workoutDays = [makeDay("Μέρα 1: Push", "chest"), makeDay("Μέρα 2: Pull", "back"), makeDay("Μέρα 3: Legs", "legs")];
-    else if (split === '4day') state.workoutDays = [makeDay("Μέρα 1: Άνω Α", "chest"), makeDay("Μέρα 2: Κάτω Α", "legs"), makeDay("Μέρα 3: Άνω Β", "back"), makeDay("Μέρα 4: Κάτω Β", "abs")];
-    else state.workoutDays = [makeDay("Μέρα 1: Στήθος", "chest"), makeDay("Μέρα 2: Πλάτη", "back"), makeDay("Μέρα 3: Πόδια", "legs"), makeDay("Μέρα 4: Ώμοι", "shoulders"), makeDay("Μέρα 5: Κοιλιακοί", "full")];
-    state.activeDayIdx = 0; updateTimerText(state.restSeconds); saveState();
+  function toggleMuscleSelect() {
+    const isSingle = document.getElementById('w-split').value === 'single';
+    document.getElementById('w-muscle').disabled = !isSingle;
+    document.getElementById('w-muscle').style.opacity = isSingle ? '1' : '0.5';
   }
+
+  function buildWorkoutPlan() {
+    const split = document.getElementById('w-split').value;
+    const goal = document.getElementById('w-goal').value;
+    const muscle = document.getElementById('w-muscle').value;
+    const level = document.getElementById('w-level').value;
+    const equip = document.getElementById('w-equip').value;
+    const time = parseInt(document.getElementById('w-time').value);
+
+    let setsReps = "3 x 12";
+    if (goal === 'fatloss') { setsReps = level === 'beginner' ? "3 x 15" : "4 x 18 (Γρήγορα)"; state.restSeconds = 45; }
+    else if (goal === 'muscle') { setsReps = level === 'beginner' ? "3 x 10" : "4 x 10-12"; state.restSeconds = 90; }
+    else if (goal === 'strength') { setsReps = "5 x 5 (Βαριά)"; state.restSeconds = 120; }
+    else { setsReps = "3 x 15"; state.restSeconds = 60; }
+
+    const count = time === 15 ? 5 : (time === 30 ? 6 : 8);
+
+    const makeDay = (dayTitle, mGroup) => {
+      const grp = exLibrary[mGroup];
+      const pool = grp[equip].slice(0, count);
+      const wType = grp.type || 'full';
+      return {
+        title: dayTitle,
+        warmup: warmupDB[wType],
+        cooldown: cooldownDB[wType],
+        exercises: pool.map(e => ({
+          name: e.name, target: e.target, sets: setsReps, q: e.q,
+          alt: e.alt, altQ: e.altQ, isAlt: false, done: false
+        }))
+      };
+    };
+
+    if (split === 'single') state.workoutDays = [makeDay("Σημερινή Προπόνηση", muscle)];
+    else if (split === '3day') state.workoutDays = [makeDay("Μέρα 1: Push (Στήθος/Ώμοι)", "chest"), makeDay("Μέρα 2: Pull (Πλάτη/Κορμός)", "back"), makeDay("Μέρα 3: Legs (Πόδια)", "legs")];
+    else if (split === '4day') state.workoutDays = [makeDay("Μέρα 1: Άνω Σώμα Α", "chest"), makeDay("Μέρα 2: Κάτω Σώμα Α", "legs"), makeDay("Μέρα 3: Άνω Σώμα Β", "back"), makeDay("Μέρα 4: Κάτω Β & Κοιλιακοί", "abs")];
+    else state.workoutDays = [makeDay("Μέρα 1: Στήθος", "chest"), makeDay("Μέρα 2: Πλάτη", "back"), makeDay("Μέρα 3: Πόδια", "legs"), makeDay("Μέρα 4: Ώμοι", "shoulders"), makeDay("Μέρα 5: Κοιλιακοί & Full Body", "full")];
+
+    state.activeDayIdx = 0;
+    updateTimerText(state.restSeconds);
+    saveState();
+    showToast("✅ Το πρόγραμμά σου δημιουργήθηκε!");
+    document.getElementById('workout-plan-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
   function selectWorkoutDay(idx) { state.activeDayIdx = idx; saveState(); }
-  function toggleExercise(exIdx) { const ex = state.workoutDays[state.activeDayIdx].exercises[exIdx]; ex.done = !ex.done; if (ex.done) startTimer(state.restSeconds); saveState(); }
-  function openVideo(q) { window.open("https://youtube.com" + encodeURIComponent(q), "_blank"); }
+  function toggleExercise(exIdx) {
+    const ex = state.workoutDays[state.activeDayIdx].exercises[exIdx];
+    ex.done = !ex.done;
+    if (ex.done) startTimer(state.restSeconds);
+    saveState();
+  }
+  function swapAltExercise(exIdx) {
+    const ex = state.workoutDays[state.activeDayIdx].exercises[exIdx];
+    ex.isAlt = !ex.isAlt;
+    saveState();
+    showToast("🔄 Άλλαξε σε εναλλακτική άσκηση!");
+  }
   let timerInterval;
-  function startTimer(sec) { clearInterval(timerInterval); let rem = sec; updateTimerText(rem); timerInterval = setInterval(() => { rem--; updateTimerText(rem); if (rem <= 0) { clearInterval(timerInterval); alert("⏰ Τέλος ξεκούρασης!"); } }, 1000); }
+  function startTimer(sec) {
+    clearInterval(timerInterval); let rem = sec; updateTimerText(rem);
+    timerInterval = setInterval(() => {
+      rem--; updateTimerText(rem);
+      if (rem <= 0) { clearInterval(timerInterval); alert("⏰ Τέλος ξεκούρασης! Πάμε για το επόμενο σετ!"); }
+    }, 1000);
+  }
   function stopTimer() { clearInterval(timerInterval); updateTimerText(state.restSeconds); }
   function updateTimerText(s) { document.getElementById('timer').innerText = `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`; }
+
   function addShopItem() { const v = document.getElementById('shop-input').value.trim(); if (!v) return; state.shop.push({ text: v, done: false }); document.getElementById('shop-input').value = ''; saveState(); }
   function toggleShop(i) { state.shop[i].done = !state.shop[i].done; saveState(); }
   function clearCheckedShop() { state.shop = state.shop.filter(s => !s.done); saveState(); }
-  function incrementStreak() { state.streak++; if (state.streak % 7 === 0) { state.cheatMeals++; alert("🎉 Κέρδισες 1 Κουπόνι Cheat Meal!"); } saveState(); }
-  function redeemCheatMeal() { if (state.cheatMeals <= 0) { alert("Χρειάζεσαι 7 μέρες σερί!"); return; } state.cheatMeals--; alert("🍕 Εξαργύρωσες 1 Cheat Meal!"); saveState(); }
+
+  function incrementStreak() {
+    state.streak++;
+    if (state.streak % 7 === 0) { state.cheatMeals++; alert("🎉 ΣΥΓΧΑΡΗΤΗΡΙΑ! Κέρδισες 1 Κουπόνι Ελεύθερου Γεύματος (Cheat Meal)!"); }
+    saveState();
+  }
+  function redeemCheatMeal() {
+    if (state.cheatMeals <= 0) { alert("Χρειάζεσαι 7 συνεχόμενες μέρες συνέπειας!"); return; }
+    state.cheatMeals--; alert("🍕 Εξαργύρωσες 1 Κουπόνι Ελεύθερου Γεύματος! Απόλαυσέ το χωρίς τύψεις!"); saveState();
+  }
+
   function addWeight() { const w = parseFloat(document.getElementById('weight-input').value); if (!w) return; state.weights.push({ date: new Date().toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' }), w }); document.getElementById('weight-input').value = ''; saveState(); drawChart(); }
   function drawChart() {
     const c = document.getElementById('weightChart'), ctx = c.getContext('2d'); c.width = c.offsetWidth * 2; c.height = 300; ctx.clearRect(0, 0, c.width, c.height);
@@ -327,36 +709,103 @@
     state.weights.forEach((pt, i) => { const x = pad + (i / (state.weights.length - 1)) * (c.width - pad * 2), y = c.height - pad - ((pt.w - min) / (max - min)) * (c.height - pad * 2); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
     ctx.stroke();
   }
-  function switchTab(id, title, btn) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.getElementById('tab-' + id).classList.add('active'); document.querySelectorAll('nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.getElementById('page-title').innerText = title; if (id === 'progress') drawChart(); }
-  function renderAll() {
-    document.getElementById('streak-count').innerText = state.streak; document.getElementById('water-count').innerText = state.water; document.getElementById('water-target').innerText = state.targets.water;
-    const gL = { fatloss: "🔥 Μείωση Λίπους", muscle: "💪 Όγκος", maintain: "⚖️ Συντήρηση", strength: "🏋️ Δύναμη" }; document.getElementById('profile-goal-tag').innerText = gL[state.profile.goal] || "Συντήρηση";
-    document.getElementById('daily-quote').innerText = quotes[new Date().getDate() % quotes.length];
-    let c = 0, p = 0, cb = 0, f = 0; const tm = document.getElementById('today-meals'); tm.innerHTML = state.todayMeals.length ? '' : '<p style="font-size:13px; color:var(--sub);">Κανένα γεύμα ακόμα.</p>';
-    state.todayMeals.forEach((m, i) => { c += m.cal; p += m.pro; cb += m.carb; f += m.fat; tm.innerHTML += `<div class="item"><div><div class="food-title">${m.name}</div><div class="food-macros">${m.cal} kcal · ${m.pro}g Π · ${m.carb}g Υ · ${m.fat}g Λ</div></div><button class="btn btn-sm" style="background:var(--red)" onclick="removeTodayMeal(${i})">✕</button></div>`; });
-    document.getElementById('cal-txt').innerText = `${c} / ${state.targets.cal}`; document.getElementById('pro-txt').innerText = `${p} / ${state.targets.pro}g`; document.getElementById('carb-txt').innerText = `${cb} / ${state.targets.carb}g`; document.getElementById('fat-txt').innerText = `${f} / ${state.targets.fat}g`;
-    document.getElementById('cal-bar').style.width = Math.min(100, (c / state.targets.cal) * 100) + '%'; document.getElementById('pro-bar').style.width = Math.min(100, (p / state.targets.pro) * 100) + '%'; document.getElementById('carb-bar').style.width = Math.min(100, (cb / state.targets.carb) * 100) + '%'; document.getElementById('fat-bar').style.width = Math.min(100, (f / state.targets.fat) * 100) + '%';
-    const cat = document.getElementById('food-catalog'); cat.innerHTML = '';
-    foodsDB.filter(item => item.tags.includes(state.profile.diet)).forEach(item => {
-      const div = document.createElement('div'); div.className = 'item'; div.style.cursor = 'pointer';
-      div.innerHTML = `<div style="flex:1"><div class="food-title">${item.name}</div><div class="food-macros">${item.cal} kcal · ${item.pro}g Πρωτ. · ${item.carb}g Υδατ. · ${item.fat}g Λιπ.</div></div><span style="color:var(--sub);">ℹ️</span>`;
-      div.onclick = () => openFoodModal(item); cat.appendChild(div);
-    });
-    const dBar = document.getElementById('split-days-bar'), wC = document.getElementById('workout-container'); dBar.innerHTML = ''; wC.innerHTML = '';
-    if (!state.workoutDays.length) { wC.innerHTML = '<p style="font-size:13px; color:var(--sub);">Πάτα «Δημιουργία Προγράμματος».</p>'; }
-    else {
-      state.workoutDays.forEach((d, idx) => { const b = document.createElement('button'); b.className = `btn btn-sm ${idx === state.activeDayIdx ? '' : 'btn-outline'}`; b.innerText = d.title.split(':')[0]; b.onclick = () => selectWorkoutDay(idx); dBar.appendChild(b); });
-      const act = state.workoutDays[state.activeDayIdx] || state.workoutDays[0];
-      wC.innerHTML += `<div class="phase-badge">1. ΖΕΣΤΑΜΑ</div><p style="font-size:13px; margin:4px 0;">${act.warmup}</p><div class="phase-badge">2. ΚΥΡΙΟ ΠΡΟΓΡΑΜΜΑ (${act.title})</div>`;
-      act.exercises.forEach((ex, i) => { const qS = ex.q.replace(/'/g, "\\'"); wC.innerHTML += `<div class="item"><div onclick="toggleExercise(${i})" class="${ex.done ? 'done' : ''}" style="flex:1; cursor:pointer;">${ex.done ? '✅' : '⬜'} <strong>${ex.name}</strong><br><small style="color:var(--sub)">${ex.sets}</small></div><button class="btn btn-sm btn-video" onclick="openVideo('${qS}')">▶️ Βίντεο</button></div>`; });
-      wC.innerHTML += `<div class="phase-badge">3. ΔΙΑΤΑΣΕΙΣ</div><p style="font-size:13px; margin:4px 0;">${act.cooldown}</p>`;
-    }
-    const sL = document.getElementById('shop-list'); sL.innerHTML = ''; state.shop.forEach((s, i) => { sL.innerHTML += `<div class="item" onclick="toggleShop(${i})" style="cursor:pointer;"><span class="${s.done ? 'done' : ''}">${s.done ? '☑️' : '⬜'} ${s.text}</span></div>`; });
-    document.getElementById('cheat-count').innerText = state.cheatMeals; document.getElementById('next-cheat-lbl').innerText = `Απομένουν ${7 - (state.streak % 7)} μέρες για το επόμενο`;
-    const wh = document.getElementById('weight-history'); wh.innerHTML = ''; state.weights.slice().reverse().forEach(w => { wh.innerHTML += `<div class="item"><span>${w.date}</span><strong>${w.w} kg</strong></div>`; });
+
+  function switchTab(id, title, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-title').innerText = title;
+    if (id === 'progress') drawChart();
   }
-  renderAll(); if (!state.setupDone) openProfileModal();
+
+  function renderFoodCatalog() {
+    const cat = document.getElementById('food-catalog'); cat.innerHTML = '';
+    const search = (document.getElementById('food-search').value || '').trim().toLowerCase();
+    const filtered = foodsDB.filter(item => {
+      const matchDiet = item.tags.includes(state.profile.diet);
+      const matchCat = currentFoodCat === 'all' || item.cat === currentFoodCat;
+      const matchSearch = !search || item.name.toLowerCase().includes(search);
+      return matchDiet && matchCat && matchSearch;
+    });
+    if (!filtered.length) { cat.innerHTML = '<p style="font-size:13px; color:var(--sub);">Δεν βρέθηκε τροφή.</p>'; return; }
+    filtered.forEach(item => {
+      const div = document.createElement('div'); div.className = 'item'; div.style.cursor = 'pointer';
+      div.innerHTML = `<div style="flex:1"><div class="food-title">${item.name}</div><div class="food-macros">${item.cal} kcal · ${item.pro}g Πρωτ. · ${item.carb}g Υδατ. · ${item.fat}g Λιπ.</div></div><span style="color:var(--primary); font-size:18px;">ℹ️</span>`;
+      div.onclick = () => openFoodModal(item);
+      cat.appendChild(div);
+    });
+  }
+
+  function ytLink(query) { return "https://youtube.com" + encodeURIComponent(query); }
+
+  function renderAll() {
+    document.getElementById('streak-count').innerText = state.streak;
+    document.getElementById('water-count').innerText = state.water;
+    document.getElementById('water-target').innerText = state.targets.water;
+    const gL = { fatloss: "🔥 Μείωση Λίπους", muscle: "💪 Όγκος", maintain: "⚖️ Συντήρηση", strength: "🏋️ Δύναμη" };
+    document.getElementById('profile-goal-tag').innerText = gL[state.profile.goal] || "Συντήρηση";
+    document.getElementById('daily-quote').innerText = quotes[new Date().getDate() % quotes.length];
+
+    let c = 0, p = 0, cb = 0, f = 0;
+    const tm = document.getElementById('today-meals');
+    tm.innerHTML = state.todayMeals.length ? '' : '<p style="font-size:13px; color:var(--sub);">Κανένα γεύμα ακόμα.</p>';
+    state.todayMeals.forEach((m, i) => {
+      c += m.cal; p += m.pro; cb += m.carb; f += m.fat;
+      tm.innerHTML += `<div class="item"><div><div class="food-title">${m.name}</div><div class="food-macros">${m.cal} kcal · ${m.pro}g Π · ${m.carb}g Υ · ${m.fat}g Λ</div></div><button class="btn btn-sm" style="background:var(--red)" onclick="removeTodayMeal(${i})">✕</button></div>`;
+    });
+
+    document.getElementById('cal-txt').innerText = `${c} / ${state.targets.cal}`;
+    document.getElementById('pro-txt').innerText = `${p} / ${state.targets.pro}g`;
+    document.getElementById('carb-txt').innerText = `${cb} / ${state.targets.carb}g`;
+    document.getElementById('fat-txt').innerText = `${f} / ${state.targets.fat}g`;
+    document.getElementById('cal-bar').style.width = Math.min(100, (c / state.targets.cal) * 100) + '%';
+    document.getElementById('pro-bar').style.width = Math.min(100, (p / state.targets.pro) * 100) + '%';
+    document.getElementById('carb-bar').style.width = Math.min(100, (cb / state.targets.carb) * 100) + '%';
+    document.getElementById('fat-bar').style.width = Math.min(100, (f / state.targets.fat) * 100) + '%';
+
+    renderFoodCatalog();
+    toggleMuscleSelect();
+
+    const dBar = document.getElementById('split-days-bar'), wC = document.getElementById('workout-container');
+    dBar.innerHTML = ''; wC.innerHTML = '';
+    if (!state.workoutDays.length) {
+      wC.innerHTML = '<p style="font-size:13px; color:var(--sub);">Πάτα «Δημιουργία Προγράμματος».</p>';
+    } else {
+      state.workoutDays.forEach((d, idx) => {
+        const b = document.createElement('button');
+        b.className = `chip ${idx === state.activeDayIdx ? 'active' : ''}`;
+        b.innerText = d.title.split(':')[0];
+        b.onclick = () => selectWorkoutDay(idx);
+        dBar.appendChild(b);
+      });
+      const act = state.workoutDays[state.activeDayIdx] || state.workoutDays[0];
+      wC.innerHTML += `<div class="phase-badge phase-warm">1. ΖΕΣΤΑΜΑ (WARM-UP)</div>`;
+      act.warmup.forEach(w => {
+        wC.innerHTML += `<div class="item"><div style="flex:1"><strong>${w.name}</strong><br><small style="color:var(--sub)">${w.dur}</small></div><a href="${ytLink(w.q)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️ Βίντεο</a></div>`;
+      });
+      wC.innerHTML += `<div class="phase-badge">2. ΚΥΡΙΟ ΠΡΟΓΡΑΜΜΑ (${act.title})</div>`;
+      act.exercises.forEach((ex, i) => {
+        const curName = ex.isAlt ? ex.alt : ex.name;
+        const curQ = ex.isAlt ? ex.altQ : ex.q;
+        wC.innerHTML += `<div class="item"><div onclick="toggleExercise(${i})" class="${ex.done ? 'done' : ''}" style="flex:1; cursor:pointer;">${ex.done ? '✅' : '⬜'} <strong>${curName}</strong> ${ex.isAlt ? '<small style="color:var(--orange)">(Εναλλ.)</small>' : ''}<br><small style="color:var(--primary)">${ex.sets}</small> · <small style="color:var(--sub)">${ex.target}</small></div><div style="display:flex; gap:5px;"><button class="btn btn-sm btn-alt" onclick="swapAltExercise(${i})">🔄</button><a href="${ytLink(curQ)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️</a></div></div>`;
+      });
+      wC.innerHTML += `<div class="phase-badge phase-cool">3. ΑΠΟΘΕΡΑΠΕΙΑ & ΔΙΑΤΑΣΕΙΣ</div>`;
+      act.cooldown.forEach(cd => {
+        wC.innerHTML += `<div class="item"><div style="flex:1"><strong>${cd.name}</strong><br><small style="color:var(--sub)">${cd.dur}</small></div><a href="${ytLink(cd.q)}" target="_blank" rel="noopener" class="btn btn-sm btn-video">▶️ Βίντεο</a></div>`;
+      });
+    }
+
+    const sL = document.getElementById('shop-list'); sL.innerHTML = '';
+    state.shop.forEach((s, i) => { sL.innerHTML += `<div class="item" onclick="toggleShop(${i})" style="cursor:pointer;"><span class="${s.done ? 'done' : ''}">${s.done ? '☑️' : '⬜'} ${s.text}</span></div>`; });
+    document.getElementById('cheat-count').innerText = state.cheatMeals;
+    document.getElementById('next-cheat-lbl').innerText = `Απομένουν ${7 - (state.streak % 7)} μέρες για το επόμενο κουπόνι`;
+    const wh = document.getElementById('weight-history'); wh.innerHTML = '';
+    state.weights.slice().reverse().forEach(w => { wh.innerHTML += `<div class="item"><span>${w.date}</span><strong>${w.w} kg</strong></div>`; });
+  }
+
+  renderAll();
+  if (!state.setupDone) openProfileModal();
 </script>
 </body>
 </html>
-
