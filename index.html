@@ -11,6 +11,12 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23007AFF'/%3E%3Ctext x='50%25' y='54%25' font-size='260' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%92%AA%3C/text%3E%3C/svg%3E">
 
 <title>FitLife Pro</title>
+  <script>
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.' + 'com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  document.head.appendChild(s);
+</script>
+
 <style>
   :root { --primary: #007AFF; --bg: #F2F2F7; --card: #FFFFFF; --text: #1C1C1E; --sub: #8E8E93; --green: #34C759; --orange: #FF9500; --purple: #AF52DE; --red: #FF3B30; --border: #E5E5EA; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -128,7 +134,11 @@
       <h2>📋 Σημερινό Ημερολόγιο <button class="btn btn-sm btn-outline" style="color:var(--red); border-color:var(--red);" onclick="clearTodayMeals()">Νέα Μέρα</button></h2>
       <div id="today-meals"></div>
       <hr style="border:0; border-top:1px solid var(--border); margin:12px 0;">
-      <label>+ Προσθήκη δικού σου φαγητού (Αυτόματος υπολογισμός!)</label>
+            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <label style="margin:0;">+ Προσθήκη δικού σου φαγητού</label>
+        <button class="btn btn-sm btn-purple" onclick="openScannerModal()">📷 Σκάναρε</button>
+      </div>
+
       <div class="row">
         <input type="text" id="custom-meal-name" placeholder="Γράψε φαγητό (π.χ. Μακαρόνια)" oninput="autoCalcCustomMeal()" style="flex:2;">
         <input type="number" id="custom-meal-grams" value="100" placeholder="Γρ." oninput="autoCalcCustomMeal()" style="flex:1;">
@@ -272,6 +282,15 @@
     <p style="font-size:13px; color:var(--sub);"><strong>Υλικά:</strong> <span id="fm-ing"></span></p>
     <button class="btn btn-green" id="fm-add-btn">+ Προσθήκη στο Ημερολόγιο</button>
     <button class="btn btn-outline" onclick="closeFoodModal()">Κλείσιμο</button>
+  </div>
+</div>
+<div class="modal-overlay" id="scanner-modal" onclick="if(event.target===this) closeScannerModal()">
+  <div class="modal-sheet">
+    <h2 style="margin-top:0;">📷 Σάρωση Barcode Προϊόντος</h2>
+    <p style="font-size:13px; color:var(--sub); margin-top:0;">Σημάδεψε το barcode της συσκευασίας με την κάμερα.</p>
+    <div id="reader" style="width:100%; border-radius:14px; overflow:hidden; background:#000;"></div>
+    <p id="scan-status" style="font-size:13px; font-weight:600; color:var(--primary); text-align:center; margin:10px 0;"></p>
+    <button class="btn btn-outline" onclick="closeScannerModal()">Κλείσιμο</button>
   </div>
 </div>
 
@@ -1036,6 +1055,64 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     });
+  }
+  let html5QrScanner = null;
+
+  function openScannerModal() {
+    document.getElementById('scanner-modal').classList.add('open');
+    document.getElementById('scan-status').innerText = "Άνοιγμα κάμερας...";
+    if (typeof Html5Qrcode === "undefined") {
+      document.getElementById('scan-status').innerText = "⚠️ Δεν φορτώθηκε η κάμερα. Έλεγξε τη σύνδεσή σου.";
+      return;
+    }
+    html5QrScanner = new Html5Qrcode("reader");
+    html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      (barcode) => {
+        closeScannerModal();
+        fetchProductByBarcode(barcode);
+      },
+      () => {}
+    ).then(() => {
+      document.getElementById('scan-status').innerText = "Σημάδεψε το barcode...";
+    }).catch(() => {
+      document.getElementById('scan-status').innerText = "⚠️ Δώσε άδεια στην κάμερα από τις ρυθμίσεις του browser.";
+    });
+  }
+
+  function closeScannerModal() {
+    document.getElementById('scanner-modal').classList.remove('open');
+    if (html5QrScanner) {
+      html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
+      html5QrScanner = null;
+    }
+  }
+
+  async function fetchProductByBarcode(code) {
+    showToast("🔍 Αναζήτηση προϊόντος (" + code + ")...");
+    try {
+      const apiBase = "https://world.openfoodfacts." + "org/api/v0/product/";
+      const res = await fetch(apiBase + code + ".json");
+      const data = await res.json();
+      if (data.status === 1 && data.product) {
+        const p = data.product;
+        const n = p.nutriments || {};
+        const name = p.product_name_el || p.product_name || ("Προϊόν " + code);
+        document.getElementById('custom-meal-name').value = name;
+        document.getElementById('custom-meal-grams').value = 100;
+        document.getElementById('custom-meal-cal').value = Math.round(n['energy-kcal_100g'] || 0);
+        document.getElementById('custom-meal-pro').value = Math.round(n['proteins_100g'] || 0);
+        document.getElementById('custom-meal-carb').value = Math.round(n['carbohydrates_100g'] || 0);
+        document.getElementById('custom-meal-fat').value = Math.round(n['fat_100g'] || 0);
+        showToast("✅ Βρέθηκε: " + name);
+      } else {
+        document.getElementById('custom-meal-name').value = "Barcode: " + code;
+        showToast("⚠️ Δεν βρέθηκε στη βάση, συμπλήρωσε τα στοιχεία.");
+      }
+    } catch (e) {
+      showToast("⚠️ Σφάλμα σύνδεσης κατά την αναζήτηση.");
+    }
   }
 
 </script>
