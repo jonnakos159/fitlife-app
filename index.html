@@ -88,9 +88,20 @@
         <div class="macro-box"><div class="macro-top"><span>Υδατάνθρακες</span><span id="carb-txt">0 / 200g</span></div><div class="bar-bg"><div class="bar-fill" id="carb-bar" style="width:0%; background:var(--orange)"></div></div></div>
         <div class="macro-box"><div class="macro-top"><span>Λιπαρά</span><span id="fat-txt">0 / 65g</span></div><div class="bar-bg"><div class="bar-fill" id="fat-bar" style="width:0%; background:var(--purple)"></div></div></div>
       </div>
-      <div class="item" style="padding-bottom:0;">
-        <span>💧 Νερό: <strong id="water-count">0</strong> / <span id="water-target">8</span> ποτήρια</span>
-        <div><button class="btn btn-sm btn-outline" onclick="changeWater(-1)">-</button> <button class="btn btn-sm" onclick="changeWater(1)">+1</button></div>
+            <div style="background:var(--bg); padding:10px 12px; border-radius:12px; margin-top:4px;">
+        <div class="macro-top">
+          <span>💧 Ενυδάτωση (Νερό)</span>
+          <span id="water-txt">0.00 / 2.50 Λίτρα</span>
+        </div>
+        <div class="bar-bg" style="margin-bottom:10px;">
+          <div class="bar-fill" id="water-bar" style="width:0%; background:#32ADE6;"></div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm btn-outline" onclick="changeWater(-250)">-250ml</button>
+          <button class="btn btn-sm" style="background:#32ADE6; flex:1;" onclick="changeWater(250)">+250ml</button>
+          <button class="btn btn-sm" style="background:#32ADE6; flex:1;" onclick="changeWater(500)">+500ml</button>
+          <button class="btn btn-sm" style="background:#32ADE6; flex:1;" onclick="changeWater(750)">+750ml</button>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -525,7 +536,7 @@
     const pro = Math.round(w * (goal === 'muscle' || goal === 'fatloss' ? 2.0 : 1.7));
     const fat = Math.round((tdee * 0.28) / 9);
     const carb = Math.max(50, Math.round((tdee - (pro * 4) - (fat * 9)) / 4));
-    const water = Math.max(6, Math.round((w * 0.033) * 4));
+        const water = Math.round((w * 35 + (act > 1.4 ? 400 : 0)) / 50) * 50;
 
     state.profile = { gender: g, age, height: h, weight: w, activity: act, goal, diet };
     state.targets = { cal: tdee, pro, carb, fat, water };
@@ -742,8 +753,11 @@
 
   function renderAll() {
     document.getElementById('streak-count').innerText = state.streak;
-    document.getElementById('water-count').innerText = state.water;
-    document.getElementById('water-target').innerText = state.targets.water;
+        const wTarget = state.targets.water >= 500 ? state.targets.water : state.targets.water * 250;
+    document.getElementById('water-txt').innerText = `${(state.water / 1000).toFixed(2)} / ${(wTarget / 1000).toFixed(2)} Λίτρα`;
+    document.getElementById('water-bar').style.width = Math.min(100, (state.water / wTarget) * 100) + '%';
+
+    
     const gL = { fatloss: "🔥 Μείωση Λίπους", muscle: "💪 Όγκος", maintain: "⚖️ Συντήρηση", strength: "🏋️ Δύναμη" };
     document.getElementById('profile-goal-tag').innerText = gL[state.profile.goal] || "Συντήρηση";
     document.getElementById('daily-quote').innerText = quotes[new Date().getDate() % quotes.length];
