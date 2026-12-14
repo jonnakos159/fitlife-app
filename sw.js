@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitlife-pro-v3';
+const CACHE_NAME = 'fitlife-pro-v4';
 const ASSETS = ['/fitlife-app/', '/fitlife-app/index.html', '/fitlife-app/manifest.json'];
 
 self.addEventListener('install', e => {
