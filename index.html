@@ -43,6 +43,22 @@
   background: #0F172A;
   border-color: var(--border);
 }
+.bar-bg {
+  height: 11px !important;
+  border-radius: 10px !important;
+  background: var(--border) !important;
+}
+
+.bar-fill {
+  border-radius: 10px !important;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+#cal-bar { background: linear-gradient(90deg, #007AFF, #5AC8FA) !important; }
+#pro-bar { background: linear-gradient(90deg, #34C759, #30D158) !important; }
+#carb-bar { background: linear-gradient(90deg, #FF9500, #FFCC00) !important; }
+#fat-bar { background: linear-gradient(90deg, #AF52DE, #BF5AF2) !important; }
+#water-bar { background: linear-gradient(90deg, #32ADE6, #64D2FF) !important; }
 
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; -webkit-tap-highlight-color: transparent; }
@@ -1231,11 +1247,20 @@ function toggleTheme() {
   if (isDark) {
     document.documentElement.removeAttribute('data-theme');
     document.getElementById('theme-btn').innerText = '🌙';
+    localStorage.setItem('fitlife-theme', 'light');
   } else {
     document.documentElement.setAttribute('data-theme', 'dark');
     document.getElementById('theme-btn').innerText = '☀️';
+    localStorage.setItem('fitlife-theme', 'dark');
   }
 }
+
+if (localStorage.getItem('fitlife-theme') === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  const btn = document.getElementById('theme-btn');
+  if (btn) btn.innerText = '☀️';
+}
+
 
 </script>
 </body>
