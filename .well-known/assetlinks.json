@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.jonnakos159.twa",
+        "sha256_cert_fingerprints": ["23:CF:F0:8C:1A:E9:72:F0:2C:E0:E1:40:2F:D5:F2:FD:56:93:F1:47:FA:67:FB:42:2B:B8:34:69:0F:9F:90:B7"]
+      }
+    }]
