@@ -13,10 +13,9 @@
   "icons": [
     {
       "src": "IMG_1858.png",
-      "sizes": "512x512",
+      "sizes": "864x1152",
       "type": "image/png",
       "purpose": "any"
     }
   ]
 }
-
