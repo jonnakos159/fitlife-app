@@ -17,5 +17,19 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Διατροφή & Θερμίδες",
+      "short_name": "Διατροφή",
+      "description": "Καταγραφή γευμάτων και νερού",
+      "url": "/fitlife-app/"
+    },
+    {
+      "name": "Πρόγραμμα Προπόνησης",
+      "short_name": "Ασκήσεις",
+      "description": "Έξυπνη γεννήτρια ασκήσεων",
+      "url": "/fitlife-app/"
+    }
   ]
 }
