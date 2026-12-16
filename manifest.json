@@ -12,16 +12,11 @@
   "categories": ["health", "fitness", "food"],
   "icons": [
     {
-      "src": "android-launchericon-512-512.png",
+      "src": "IMG_1858.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "android-launchericon-192-192.png",
-      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     }
   ]
 }
+
