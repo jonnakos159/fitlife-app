@@ -59,6 +59,16 @@
 #carb-bar { background: linear-gradient(90deg, #FF9500, #FFCC00) !important; }
 #fat-bar { background: linear-gradient(90deg, #AF52DE, #BF5AF2) !important; }
 #water-bar { background: linear-gradient(90deg, #32ADE6, #64D2FF) !important; }
+.goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon {
+  display: none !important;
+}
+body {
+  top: 0px !important;
+}
+#google_translate_element {
+  display: none !important;
+}
+
 
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; -webkit-tap-highlight-color: transparent; }
@@ -124,6 +134,8 @@
     <div class="streak-badge" onclick="incrementStreak()">🔥 <span id="streak-count">1</span> μέρες</div>
     <button class="icon-btn" onclick="openProfileModal()">⚙️</button>
     <button class="icon-btn" id="theme-btn" onclick="toggleTheme()">🌙</button>
+<button class="icon-btn" id="lang-btn" onclick="toggleLanguage()" style="font-size:14px; font-weight:700;">🇬🇧</button>
+<div id="google_translate_element"></div>
 
   </div>
 </header>
@@ -1260,6 +1272,53 @@ if (localStorage.getItem('fitlife-theme') === 'dark') {
   const btn = document.getElementById('theme-btn');
   if (btn) btn.innerText = '☀️';
 }
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'el',
+    includedLanguages: 'el,en',
+    autoDisplay: false
+  }, 'google_translate_element');
+}
+
+(function() {
+  const gtScript = document.createElement('script');
+  gtScript.src = 'https://google.com';
+  document.body.appendChild(gtScript);
+})();
+
+function toggleLanguage() {
+  const select = document.querySelector('.goog-te-combo');
+  const btn = document.getElementById('lang-btn');
+  if (!select) {
+    showToast("⏳ Περίμενε 1 δευτερόλεπτο...");
+    return;
+  }
+  if (select.value === 'en') {
+    select.value = 'el';
+    select.dispatchEvent(new Event('change'));
+    btn.innerText = '🇬🇧';
+    localStorage.setItem('fitlife-lang', 'el');
+  } else {
+    select.value = 'en';
+    select.dispatchEvent(new Event('change'));
+    btn.innerText = '🇬🇷';
+    localStorage.setItem('fitlife-lang', 'en');
+  }
+}
+
+window.addEventListener('load', () => {
+  if (localStorage.getItem('fitlife-lang') === 'en') {
+    setTimeout(() => {
+      const select = document.querySelector('.goog-te-combo');
+      const btn = document.getElementById('lang-btn');
+      if (select) {
+        select.value = 'en';
+        select.dispatchEvent(new Event('change'));
+        if (btn) btn.innerText = '🇬🇷';
+      }
+    }, 1000);
+  }
+});
 
 
 </script>
