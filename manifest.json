@@ -9,18 +9,13 @@
   "orientation": "portrait",
   "background_color": "#F2F2F7",
   "theme_color": "#007AFF",
+  "categories": ["health", "fitness", "food"],
   "icons": [
     {
       "src": "IMG_1858.png",
-      "sizes": "512x512",
+      "sizes": "1024x1365",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "IMG_1858.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
