@@ -1017,15 +1017,63 @@ body {
     state.cheatMeals--; alert("🍕 Εξαργύρωσες 1 Κουπόνι Ελεύθερου Γεύματος! Απόλαυσέ το χωρίς τύψεις!"); saveState();
   }
 
-  function addWeight() { const w = parseFloat(document.getElementById('weight-input').value); if (!w) return; state.weights.push({ date: new Date().toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' }), w }); document.getElementById('weight-input').value = ''; saveState(); drawChart(); }
+    function addWeight() {
+    const w = parseFloat(document.getElementById('weight-input').value);
+    if (!w) return;
+    state.weights.push({ date: new Date().toLocaleDateString('el-GR', { day: '2-digit', month: '2-digit' }), w });
+    document.getElementById('weight-input').value = '';
+    saveState();
+    drawChart();
+  }
+
+  function deleteWeight(index) {
+    state.weights.splice(index, 1);
+    saveState();
+    drawChart();
+  }
+
+  function clearAllWeights() {
+    if (state.weights.length === 0) return;
+    if (confirm('Θέλεις σίγουρα να διαγράψεις όλες τις μετρήσεις βάρους;')) {
+      state.weights = [];
+      saveState();
+      drawChart();
+    }
+  }
+
   function drawChart() {
-    const c = document.getElementById('weightChart'), ctx = c.getContext('2d'); c.width = c.offsetWidth * 2; c.height = 300; ctx.clearRect(0, 0, c.width, c.height);
-    if (state.weights.length < 2) { ctx.font = "24px sans-serif"; ctx.fillStyle = "#8E8E93"; ctx.textAlign = "center"; ctx.fillText("Καταχώρησε 2+ μετρήσεις για γράφημα", c.width / 2, 150); return; }
+    const c = document.getElementById('weightChart'), ctx = c.getContext('2d');
+    c.width = c.offsetWidth * 2; c.height = 300;
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    const hist = document.getElementById('weight-history');
+    if (hist) {
+      if (state.weights.length === 0) {
+        hist.innerHTML = '';
+      } else {
+        let html = '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><small style="color:var(--sub);">Ιστορικό μετρήσεων:</small><button class="btn btn-sm" style="background:#FF3B30; color:#fff; padding:4px 8px; font-size:11px;" onclick="clearAllWeights()">🗑️ Εκκαθάριση Όλων</button></div>';
+        state.weights.slice().reverse().forEach((pt, revIdx) => {
+          const realIdx = state.weights.length - 1 - revIdx;
+          html += `<div class="item" style="padding:6px 10px; margin-bottom:4px;"><span>📅 ${pt.date} — <strong>${pt.w} kg</strong></span><button class="btn btn-sm" style="background:transparent; color:#FF3B30; padding:2px 6px;" onclick="deleteWeight(${realIdx})">✖</button></div>`;
+        });
+        hist.innerHTML = html;
+      }
+    }
+
+    if (state.weights.length < 2) {
+      ctx.font = "24px sans-serif"; ctx.fillStyle = "#8E8E93"; ctx.textAlign = "center";
+      ctx.fillText("Καταχώρησε 2+ μετρήσεις για γράφημα", c.width / 2, 150);
+      return;
+    }
     const vals = state.weights.map(x => x.w), min = Math.min(...vals) - 1, max = Math.max(...vals) + 1, pad = 40;
     ctx.beginPath(); ctx.strokeStyle = "#007AFF"; ctx.lineWidth = 6;
-    state.weights.forEach((pt, i) => { const x = pad + (i / (state.weights.length - 1)) * (c.width - pad * 2), y = c.height - pad - ((pt.w - min) / (max - min)) * (c.height - pad * 2); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    state.weights.forEach((pt, i) => {
+      const x = pad + (i / (state.weights.length - 1)) * (c.width - pad * 2), y = c.height - pad - ((pt.w - min) / (max - min)) * (c.height - pad * 2);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
     ctx.stroke();
   }
+
 
   function switchTab(id, title, btn) {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
