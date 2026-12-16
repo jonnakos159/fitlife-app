@@ -12,6 +12,12 @@
   "categories": ["health", "fitness", "food"],
   "icons": [
     {
+      "src": "launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "IMG_1858.png",
       "sizes": "512x512",
       "type": "image/png",
