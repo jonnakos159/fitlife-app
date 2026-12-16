@@ -1292,38 +1292,41 @@ function googleTranslateElementInit() {
 })();
 
 function toggleLanguage() {
-  const select = document.querySelector('.goog-te-combo');
   const btn = document.getElementById('lang-btn');
-  if (!select) {
-    showToast("⏳ Περίμενε 1 δευτερόλεπτο...");
-    return;
-  }
-  if (select.value === 'en') {
-    select.value = 'el';
+  const currentLang = localStorage.getItem('fitlife-lang') || 'el';
+  const nextLang = currentLang === 'en' ? 'el' : 'en';
+
+  localStorage.setItem('fitlife-lang', nextLang);
+  if (btn) btn.innerText = nextLang === 'en' ? '🇬🇷' : '🇬🇧';
+
+  const select = document.querySelector('.goog-te-combo');
+  if (select) {
+    select.value = nextLang;
     select.dispatchEvent(new Event('change'));
-    btn.innerText = '🇬🇧';
-    localStorage.setItem('fitlife-lang', 'el');
   } else {
-    select.value = 'en';
-    select.dispatchEvent(new Event('change'));
-    btn.innerText = '🇬🇷';
-    localStorage.setItem('fitlife-lang', 'en');
+    document.cookie = nextLang === 'en'
+      ? 'googtrans=/el/en; path=/;'
+      : 'googtrans=/el/el; path=/;';
+    location.reload();
   }
 }
 
 window.addEventListener('load', () => {
-  if (localStorage.getItem('fitlife-lang') === 'en') {
+  const savedLang = localStorage.getItem('fitlife-lang');
+  const btn = document.getElementById('lang-btn');
+  if (savedLang === 'en') {
+    if (btn) btn.innerText = '🇬🇷';
+    document.cookie = 'googtrans=/el/en; path=/;';
     setTimeout(() => {
       const select = document.querySelector('.goog-te-combo');
-      const btn = document.getElementById('lang-btn');
-      if (select) {
+      if (select && select.value !== 'en') {
         select.value = 'en';
         select.dispatchEvent(new Event('change'));
-        if (btn) btn.innerText = '🇬🇷';
       }
     }, 1000);
   }
 });
+
 
 
 </script>
